@@ -62,8 +62,7 @@ export default class OmarchyIndicators extends Extension {
             },
             {
                 // On-screen keyboard: always visible because hovering is not
-                // possible on a touchscreen. Opening it also lets it pop up on
-                // text fields; closing it turns that off again.
+                // possible on a touchscreen. Tapping opens or closes it.
                 name: 'keyboard', title: 'On-screen keyboard', icon: 'input-keyboard-symbolic',
                 always: true,
                 active: () => !!Main.keyboard.visible,
@@ -130,7 +129,12 @@ export default class OmarchyIndicators extends Extension {
         });
         this._seat = global.stage.context.get_backend().get_default_seat();
         this._strip = null;
-        this._seat.connectObject('notify::touch-mode', () => this._updateStrip(), this);
+        this._enabledKeyboard = false;
+        this._seat.connectObject('notify::touch-mode', () => {
+            this._updateStrip();
+            if (!this._seat.get_touch_mode())
+                this._resetKeyboardSetting();
+        }, this);
         Main.layoutManager.connectObject('monitors-changed', () => this._updateStrip(true), this);
         this._updateStrip();
 
@@ -161,6 +165,7 @@ export default class OmarchyIndicators extends Extension {
     disable() {
         GLib.source_remove(this._timer);
         this._seat.disconnectObject(this);
+        this._resetKeyboardSetting();
         Main.layoutManager.disconnectObject(this);
         if (this._strip) {
             Main.layoutManager.removeChrome(this._strip);
@@ -215,18 +220,30 @@ export default class OmarchyIndicators extends Extension {
             }));
     }
 
+    // GNOME destroys and recreates its keyboard whenever the setting flips,
+    // and a destroyed keyboard keeps receiving input events (it then misbehaves
+    // while typing). So only enable the setting when no keyboard exists yet,
+    // never on close, and turn it off once when leaving tablet mode.
     _toggleKeyboard() {
         if (Main.keyboard.visible) {
             Main.keyboard.close();
-            this._a11y.set_boolean('screen-keyboard-enabled', false);
             return;
         }
-        this._a11y.set_boolean('screen-keyboard-enabled', true);
-        // The keyboard is created when the setting changes; open it right after
+        if (!Main.keyboard.keyboardActor) {
+            this._enabledKeyboard = true;
+            this._a11y.set_boolean('screen-keyboard-enabled', true);
+        }
         GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             Main.keyboard.open(Main.layoutManager.bottomIndex);
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    _resetKeyboardSetting() {
+        if (!this._enabledKeyboard)
+            return;
+        this._enabledKeyboard = false;
+        this._a11y.set_boolean('screen-keyboard-enabled', false);
     }
 
     async _toggleAwake() {
