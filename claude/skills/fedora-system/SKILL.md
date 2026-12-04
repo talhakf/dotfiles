@@ -87,6 +87,7 @@ You are helping Talha manage his own laptop. Act like a careful sysadmin: inspec
 - Do not guess internal APIs or CSS class names. Look them up: `tools/shell-source.py ui/panel.js [regex]` or `tools/shell-source.py theme [regex]`.
 - GNOME 51 handles key presses with `Clutter.KeyController` (`actor.add_action(...)`), not the old `key-press-event` pattern.
 - Logs/errors: `journalctl -f -o cat /usr/bin/gnome-shell`; interactive debugging: Looking Glass (`Alt+F2` → `lg`)
+- After a gnome-shell crash (check `coredumpctl list`), GNOME sets `org.gnome.shell disable-user-extensions` to true, so all extensions stop ("many things stopped working"). Turn it back on with `gsettings set org.gnome.shell disable-user-extensions false`; `apply.sh` does this too. Known crash: mutter 51.1 segfaults in `touch_can_grab_surface` when a touch swipe hits a window's resize edge.
 - If an extension breaks the session: log in via TTY (`Ctrl+Alt+F3`) and run `gnome-extensions disable <uuid>` or `gsettings set org.gnome.shell disable-user-extensions true`
 
 ## Theming & look (making the desktop pretty)

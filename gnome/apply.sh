@@ -259,3 +259,6 @@ if [[ $CUR != *"$EXT"* ]]; then
   if [[ $CUR == "@as []" ]]; then NEW="['$EXT']"; else NEW="${CUR%]}, '$EXT']"; fi
   gsettings set org.gnome.shell enabled-extensions "$NEW"
 fi
+
+# GNOME turns all extensions off after a shell crash; turn them back on
+gsettings set org.gnome.shell disable-user-extensions false
