@@ -8,14 +8,19 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
-// Share of the work area a shown scratchpad window takes
-const SIZE = 0.7;
+// The scratchpad works like a hidden workspace laid over the current one:
+// Super+S shows its windows large and side by side above a dimmed desktop,
+// Super+Alt+S sends the focused window there (or back). It hides again on a
+// workspace switch, on Super+S, or by clicking the dimmed area.
+const GAP = 10;
 const MOSAIC = 'gnome-mosaic@jardon.github.com';
 const ICON = 'view-dual-symbolic';
 
 export default class OmarchyScratchpad extends Extension {
     enable() {
-        this._windows = new Set();
+        this._windows = [];
+        this._shown = false;
+        this._dim = null;
         this._timeout = 0;
         this._keyboard = global.stage.context.get_backend().get_default_seat()
             .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
@@ -37,19 +42,161 @@ export default class OmarchyScratchpad extends Extension {
             return Clutter.EVENT_STOP;
         });
         Main.panel.addToStatusArea('omarchy-scratchpad', this._button, 1, 'left');
-        global.workspace_manager.connectObject('active-workspace-changed', () => this._update(), this);
+
+        global.workspace_manager.connectObject('active-workspace-changed', () => this._hide(), this);
+        global.display.connectObject('restacked', () => this._placeDim(), this);
         this._update();
+    }
+
+    disable() {
+        Main.wm.removeKeybinding('toggle-scratchpad');
+        Main.wm.removeKeybinding('move-to-scratchpad');
+        global.workspace_manager.disconnectObject(this);
+        global.display.disconnectObject(this);
+        if (this._timeout)
+            GLib.source_remove(this._timeout);
+        this._timeout = 0;
+        this._removeDim();
+        for (const window of this._windows) {
+            window.disconnectObject(this);
+            window.unmake_above();
+        }
+        this._windows = null;
+        this._button.destroy();
+        this._button = null;
+        this._count = null;
+        this._keyboard = null;
+    }
+
+    _toggle() {
+        if (this._shown)
+            this._hide();
+        else
+            this._show();
+    }
+
+    _show() {
+        if (!this._windows.length)
+            return;
+        this._shown = true;
+        this._layout();
+        this._addDim();
+        this._windows.at(-1).activate(global.get_current_time());
+        this._update();
+    }
+
+    _hide() {
+        if (!this._shown)
+            return;
+        this._shown = false;
+        this._removeDim();
+        this._windows.forEach(window => window.minimize());
+        this._update();
+    }
+
+    // Side by side over the whole work area, with gaps like the tiled desktop
+    _layout() {
+        const workspace = global.workspace_manager.get_active_workspace();
+        const area = workspace.get_work_area_for_monitor(global.display.get_current_monitor());
+        const count = this._windows.length;
+        const width = Math.floor((area.width - GAP * (count + 1)) / count);
+        this._windows.forEach((window, i) => {
+            window.change_workspace(workspace);
+            window.unminimize();
+            window.make_above();
+            if (window.is_maximized())
+                window.unmaximize();
+            window.move_resize_frame(false, area.x + GAP + i * (width + GAP), area.y + GAP,
+                width, area.height - 2 * GAP);
+        });
+    }
+
+    _addDim() {
+        if (this._dim)
+            return;
+        const monitor = Main.layoutManager.currentMonitor;
+        this._dim = new St.Widget({
+            style_class: 'omarchy-scratchpad-dim',
+            reactive: true,
+            x: monitor.x,
+            y: monitor.y,
+            width: monitor.width,
+            height: monitor.height,
+        });
+        this._dim.connect('button-press-event', () => {
+            this._hide();
+            return Clutter.EVENT_STOP;
+        });
+        this._dim.connect('touch-event', (_actor, event) => {
+            if (event.type() === Clutter.EventType.TOUCH_BEGIN)
+                this._hide();
+            return Clutter.EVENT_STOP;
+        });
+        global.window_group.add_child(this._dim);
+        this._placeDim();
+    }
+
+    _removeDim() {
+        this._dim?.destroy();
+        this._dim = null;
+    }
+
+    // Keep the dim layer directly below the lowest scratchpad window
+    _placeDim() {
+        if (!this._dim)
+            return;
+        const actors = this._windows.map(window => window.get_compositor_private()).filter(Boolean);
+        const children = global.window_group.get_children();
+        const lowest = actors.sort((a, b) => children.indexOf(a) - children.indexOf(b))[0];
+        if (lowest && lowest.get_parent() === global.window_group)
+            global.window_group.set_child_below_sibling(this._dim, lowest);
+    }
+
+    _move() {
+        const window = global.display.focus_window;
+        if (!window || window.get_window_type() !== Meta.WindowType.NORMAL)
+            return;
+        if (this._windows.includes(window)) {
+            // Back to normal: tile it again on the current workspace
+            this._forget(window);
+            window.unmake_above();
+            this._toggleMosaicFloating(window);
+            if (this._shown)
+                this._windows.length ? this._layout() : this._hide();
+            this._update();
+            this._notify('Back from scratchpad');
+            return;
+        }
+        this._windows.push(window);
+        window.connectObject('unmanaged', () => {
+            this._forget(window);
+            if (this._shown)
+                this._windows.length ? this._layout() : this._hide();
+            this._update();
+        }, this);
+        this._toggleMosaicFloating(window, () => {
+            if (this._shown) {
+                this._layout();
+                this._placeDim();
+            } else {
+                window.minimize();
+            }
+        });
+        this._update();
+        this._notify('Moved to scratchpad');
+    }
+
+    _forget(window) {
+        window.disconnectObject(this);
+        this._windows = this._windows.filter(other => other !== window);
     }
 
     _update() {
         if (!this._button)
             return;
-        const workspace = global.workspace_manager.get_active_workspace();
-        const windows = [...this._windows];
-        this._button.visible = windows.length > 0;
-        this._count.text = `${windows.length}`;
-        const shown = windows.some(window => !window.minimized && window.get_workspace() === workspace);
-        if (shown)
+        this._button.visible = this._windows.length > 0;
+        this._count.text = `${this._windows.length}`;
+        if (this._shown)
             this._button.add_style_pseudo_class('checked');
         else
             this._button.remove_style_pseudo_class('checked');
@@ -58,79 +205,6 @@ export default class OmarchyScratchpad extends Extension {
     _notify(label) {
         Main.osdWindowManager.showOne(global.display.get_current_monitor(),
             new Gio.ThemedIcon({name: ICON}), label, null);
-    }
-
-    disable() {
-        Main.wm.removeKeybinding('toggle-scratchpad');
-        Main.wm.removeKeybinding('move-to-scratchpad');
-        global.workspace_manager.disconnectObject(this);
-        this._button.destroy();
-        this._button = null;
-        this._count = null;
-        if (this._timeout)
-            GLib.source_remove(this._timeout);
-        this._timeout = 0;
-        for (const window of this._windows) {
-            window.disconnectObject(this);
-            window.unmake_above();
-        }
-        this._windows = null;
-        this._keyboard = null;
-    }
-
-    _move() {
-        const window = global.display.focus_window;
-        if (!window || window.get_window_type() !== Meta.WindowType.NORMAL)
-            return;
-        if (this._windows.has(window)) {
-            // Back to normal: tile it again on the current workspace
-            this._windows.delete(window);
-            window.disconnectObject(this);
-            window.unmake_above();
-            this._toggleMosaicFloating(window);
-            this._update();
-            this._notify('Back from scratchpad');
-            return;
-        }
-        this._windows.add(window);
-        window.connectObject(
-            'unmanaged', () => {
-                this._windows.delete(window);
-                this._update();
-            },
-            'notify::minimized', () => this._update(),
-            this);
-        this._toggleMosaicFloating(window, () => window.minimize());
-        this._update();
-        this._notify('Moved to scratchpad');
-    }
-
-    _toggle() {
-        const workspace = global.workspace_manager.get_active_workspace();
-        const windows = [...this._windows];
-        if (!windows.length)
-            return;
-        const visible = windows.some(window =>
-            !window.minimized && window.get_workspace() === workspace);
-        if (visible) {
-            windows.forEach(window => window.minimize());
-            return;
-        }
-        const area = workspace.get_work_area_for_monitor(global.display.get_current_monitor());
-        const width = Math.round(area.width * SIZE);
-        const height = Math.round(area.height * SIZE);
-        const time = global.get_current_time();
-        for (const window of windows) {
-            window.change_workspace(workspace);
-            window.unminimize();
-            window.make_above();
-            if (window.is_maximized())
-                window.unmaximize();
-            window.move_resize_frame(false, area.x + Math.round((area.width - width) / 2),
-                area.y + Math.round((area.height - height) / 2), width, height);
-        }
-        windows.at(-1).activate(time);
-        this._update();
     }
 
     // Mosaic tiles every normal window; its own float toggle (Super+G by

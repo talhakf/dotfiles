@@ -3,3 +3,4 @@
 #panel .panel-button:checked .omarchy-scratchpad-indicator { color: #1f9d55; }
 .omarchy-scratchpad-indicator StIcon { icon-size: 13px; }
 .omarchy-scratchpad-indicator StLabel { font-size: 12px; }
+.omarchy-scratchpad-dim { background-color: rgba(0, 0, 0, 0.35); }
