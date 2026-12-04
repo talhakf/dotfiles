@@ -59,7 +59,7 @@ const KEYBINDINGS = [
     ['Super+Shift+B', 'Brave'],
     ['Super+Shift+F', 'Files'],
     ['Super+Ctrl+Return', 'Agents (Herdr)'],
-    ['Super+Shift+Ctrl+A', 'Claude Code'],
+    ['Super+Alt+Return', 'Claude Code'],
     ['Super+Ctrl+K', 'Herdr keybindings'],
     ['Super+W', 'Close window'],
     ['Super+F', 'Fullscreen'],

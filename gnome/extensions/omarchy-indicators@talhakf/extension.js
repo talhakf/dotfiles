@@ -3,7 +3,6 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
-import * as GnomeSession from 'resource:///org/gnome/shell/misc/gnomeSession.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const SUDO_STATE = '/run/omarchy-sudo-grant';
@@ -30,7 +29,6 @@ export default class OmarchyIndicators extends Extension {
         this._notifications = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
         this._color = new Gio.Settings({schema_id: 'org.gnome.settings-daemon.plugins.color'});
         this._a11y = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.applications'});
-        this._session = new GnomeSession.SessionManager();
         this._inhibitCookie = null;
         this._revealed = false;
         this._hideTimeout = 0;
@@ -60,12 +58,13 @@ export default class OmarchyIndicators extends Extension {
                     !this._notifications.get_boolean('show-banners')),
             },
             {
-                // On-screen keyboard for touch use; GNOME only enables it by
-                // itself when it detects tablet mode
+                // On-screen keyboard: always visible because hovering is not
+                // possible on a touchscreen. Opening it also lets it pop up on
+                // text fields; closing it turns that off again.
                 name: 'keyboard', title: 'On-screen keyboard', icon: 'input-keyboard-symbolic',
-                active: () => this._a11y.get_boolean('screen-keyboard-enabled'),
-                toggle: () => this._a11y.set_boolean('screen-keyboard-enabled',
-                    !this._a11y.get_boolean('screen-keyboard-enabled')),
+                always: true,
+                active: () => !!Main.keyboard.visible,
+                toggle: () => this._toggleKeyboard(),
             },
             {
                 name: 'sudo', title: 'Passwordless sudo', icon: 'changes-allow-symbolic',
@@ -119,6 +118,7 @@ export default class OmarchyIndicators extends Extension {
         this._notifications.connectObject('changed::show-banners', () => this._sync(), this);
         this._color.connectObject('changed::night-light-enabled', () => this._sync(), this);
         this._a11y.connectObject('changed::screen-keyboard-enabled', () => this._sync(), this);
+        Main.keyboard.connectObject('visibility-changed', () => this._sync(), this);
         this._monitor = Gio.File.new_for_path(SUDO_STATE).monitor_file(Gio.FileMonitorFlags.NONE, null);
         this._monitor.connect('changed', () => this._sync());
         this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 30, () => {
@@ -143,8 +143,9 @@ export default class OmarchyIndicators extends Extension {
         this._notifications.disconnectObject(this);
         this._color.disconnectObject(this);
         this._a11y.disconnectObject(this);
+        Main.keyboard.disconnectObject(this);
         if (this._inhibitCookie !== null)
-            this._session.UninhibitAsync(this._inhibitCookie).catch(() => {});
+            this._callSession('Uninhibit', new GLib.Variant('(u)', [this._inhibitCookie])).catch(() => {});
         this._inhibitCookie = null;
         this._box.destroy();
         this._box = null;
@@ -152,7 +153,6 @@ export default class OmarchyIndicators extends Extension {
         this._notifications = null;
         this._color = null;
         this._a11y = null;
-        this._session = null;
     }
 
     _sudoLeft() {
@@ -165,14 +165,40 @@ export default class OmarchyIndicators extends Extension {
         }
     }
 
+    _callSession(method, args) {
+        return new Promise((resolve, reject) => Gio.DBus.session.call(
+            'org.gnome.SessionManager', '/org/gnome/SessionManager', 'org.gnome.SessionManager',
+            method, args, null, Gio.DBusCallFlags.NONE, -1, null, (bus, res) => {
+                try {
+                    resolve(bus.call_finish(res).deepUnpack());
+                } catch (e) {
+                    reject(e);
+                }
+            }));
+    }
+
+    _toggleKeyboard() {
+        if (Main.keyboard.visible) {
+            Main.keyboard.close();
+            this._a11y.set_boolean('screen-keyboard-enabled', false);
+            return;
+        }
+        this._a11y.set_boolean('screen-keyboard-enabled', true);
+        // The keyboard is created when the setting changes; open it right after
+        GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            Main.keyboard.open(Main.layoutManager.bottomIndex);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     async _toggleAwake() {
         try {
             if (this._inhibitCookie !== null) {
-                await this._session.UninhibitAsync(this._inhibitCookie);
+                await this._callSession('Uninhibit', new GLib.Variant('(u)', [this._inhibitCookie]));
                 this._inhibitCookie = null;
             } else {
-                [this._inhibitCookie] = await this._session.InhibitAsync(
-                    'omarchy-indicators', 0, 'Stay awake', INHIBIT_IDLE_AND_SUSPEND);
+                [this._inhibitCookie] = await this._callSession('Inhibit', new GLib.Variant('(susu)',
+                    ['omarchy-indicators', 0, 'Stay awake', INHIBIT_IDLE_AND_SUSPEND]));
             }
         } catch (e) {
             console.error(`omarchy-indicators: ${e}`);
@@ -187,6 +213,7 @@ export default class OmarchyIndicators extends Extension {
     }
 
     _showTooltip(item) {
+        this._tooltipItem = item;
         this._tooltip.text = this._describe(item);
         this._tooltip.show();
         const [x, y] = item.button.get_transformed_position();
@@ -200,6 +227,7 @@ export default class OmarchyIndicators extends Extension {
     }
 
     _hideTooltip() {
+        this._tooltipItem = null;
         this._tooltip.hide();
     }
 
@@ -227,9 +255,12 @@ export default class OmarchyIndicators extends Extension {
     _sync() {
         if (!this._box)
             return;
+        // Keep an open tooltip in step with the state it describes
+        if (this._tooltipItem && this._tooltip.visible)
+            this._tooltip.text = this._describe(this._tooltipItem);
         for (const item of this._items) {
             const active = item.active();
-            item.button.visible = active || this._revealed;
+            item.button.visible = active || this._revealed || !!item.always;
             item.button.opacity = active ? 255 : 115;
             if (active)
                 item.button.add_style_pseudo_class('on');

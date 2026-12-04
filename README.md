@@ -45,7 +45,7 @@ Dotfiles that turn a stock **Fedora Workstation with GNOME** into a keyboard-fir
 | `Super+V` | Clipboard history |
 | `Super+.` | Emoji picker |
 | `Super+Ctrl+Return` / `Super+Ctrl+K` | Herdr / Herdr keybindings |
-| `Super+Shift+Ctrl+A` | Claude Code |
+| `Super+Alt+Return` | Claude Code |
 | `Super+M` | Notifications |
 | `Super+Ctrl+Space` | Switch keyboard layout |
 
