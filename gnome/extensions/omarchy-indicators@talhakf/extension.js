@@ -63,15 +63,15 @@ export default class OmarchyIndicators extends Extension {
                     ? Main.screenshotUI.stopScreencast() : Main.screenshotUI.open(1)),
             },
             {
-                name: 'awake', title: 'Stay awake', icon: 'weather-clear-symbolic',
+                name: 'awake', title: 'Stay awake',
+                gicon: Gio.FileIcon.new(this.dir.get_child('icons').get_child('coffee-symbolic.svg')),
                 active: () => this._inhibitCookie !== null,
                 toggle: () => this._toggleAwake(),
             },
             {
                 name: 'nightlight', title: 'Night light', icon: 'night-light-symbolic',
                 active: () => this._color.get_boolean('night-light-enabled'),
-                toggle: () => this._color.set_boolean('night-light-enabled',
-                    !this._color.get_boolean('night-light-enabled')),
+                toggle: () => this._toggleNightLight(),
             },
             {
                 name: 'dnd', title: 'Do not disturb', icon: 'notifications-disabled-symbolic',
@@ -99,7 +99,10 @@ export default class OmarchyIndicators extends Extension {
         this._box = new St.BoxLayout({style_class: 'omarchy-indicators', reactive: true, track_hover: true});
         for (const item of this._items) {
             const content = new St.BoxLayout({style_class: 'omarchy-indicator-content'});
-            content.add_child(new St.Icon({icon_name: item.icon, style_class: 'system-status-icon'}));
+            content.add_child(new St.Icon({
+                ...(item.gicon ? {gicon: item.gicon} : {icon_name: item.icon}),
+                style_class: 'system-status-icon',
+            }));
             if (item.label) {
                 item.text = new St.Label({y_align: Clutter.ActorAlign.CENTER});
                 content.add_child(item.text);
@@ -221,6 +224,19 @@ export default class OmarchyIndicators extends Extension {
                     reject(e);
                 }
             }));
+    }
+
+    // On means on right now: GNOME's own schedule (sunset to sunrise) would
+    // otherwise keep it off during the day
+    _toggleNightLight() {
+        if (this._color.get_boolean('night-light-enabled')) {
+            this._color.set_boolean('night-light-enabled', false);
+            return;
+        }
+        this._color.set_boolean('night-light-schedule-automatic', false);
+        this._color.set_double('night-light-schedule-from', 0.0);
+        this._color.set_double('night-light-schedule-to', 23.99);
+        this._color.set_boolean('night-light-enabled', true);
     }
 
     async _toggleAwake() {
