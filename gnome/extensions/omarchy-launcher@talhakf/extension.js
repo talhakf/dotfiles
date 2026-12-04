@@ -81,6 +81,7 @@ const KEYBINDINGS = [
     ['Super+M', 'Notifications'],
     ['Super+S', 'Show or hide scratchpad'],
     ['Super+Alt+S', 'Move window to scratchpad'],
+    ['Super+Shift+1…5', 'Move scratchpad window to a workspace'],
     ['Super+L', 'Lock screen'],
     ['Super+Ctrl+Space', 'Switch keyboard layout'],
     ['Print', 'Screenshot'],

@@ -40,7 +40,7 @@ Dotfiles that turn a stock **Fedora Workstation with GNOME** into a keyboard-fir
 | `Super+Arrows` / `Super+Shift+Arrows` | Focus / move tiled windows |
 | `Super+Alt+Arrows` | Resize tiled window |
 | `Super+J` / `Super+G` / `Super+Y` | Split direction / float / tiling on or off |
-| `Super+S` / `Super+Alt+S` | Show scratchpad / move window to scratchpad and back |
+| `Super+S` / `Super+Alt+S` | Show scratchpad / move window into it (`Super+Shift+1…5` moves it out) |
 | `Super+C` / `Super+X` / `Super+Shift+V` | Copy / cut / paste, in every app |
 | `Super+V` | Clipboard history |
 | `Super+.` | Emoji picker |

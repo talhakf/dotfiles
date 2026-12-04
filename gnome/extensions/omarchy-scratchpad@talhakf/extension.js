@@ -10,11 +10,13 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 // The scratchpad works like a hidden workspace laid over the current one:
 // Super+S shows its windows large and side by side above a dimmed desktop,
-// Super+Alt+S sends the focused window there (or back). It hides again on a
-// workspace switch, on Super+S, or by clicking the dimmed area.
+// Super+Alt+S sends the focused window there, Super+Shift+1…5 moves it out to
+// a workspace. It hides again on a workspace switch, on Super+S, or by
+// clicking the dimmed area.
 const GAP = 10;
 const MOSAIC = 'gnome-mosaic@jardon.github.com';
 const ICON = 'view-dual-symbolic';
+const WORKSPACE_KEYS = 10;
 
 export default class OmarchyScratchpad extends Extension {
     enable() {
@@ -43,6 +45,16 @@ export default class OmarchyScratchpad extends Extension {
         });
         Main.panel.addToStatusArea('omarchy-scratchpad', this._button, 1, 'left');
 
+        // Moving a scratchpad window to a workspace takes it out first
+        for (let n = 1; n <= WORKSPACE_KEYS; n++) {
+            Main.wm.setCustomKeybindingHandler(`move-to-workspace-${n}`, Shell.ActionMode.NORMAL,
+                (display, window, event, binding) => {
+                    if (window && this._windows.includes(window))
+                        this._release(window);
+                    Main.wm._showWorkspaceSwitcher(display, window, event, binding);
+                });
+        }
+
         global.workspace_manager.connectObject('active-workspace-changed', () => this._hide(), this);
         global.display.connectObject('restacked', () => this._placeDim(), this);
         this._update();
@@ -51,6 +63,9 @@ export default class OmarchyScratchpad extends Extension {
     disable() {
         Main.wm.removeKeybinding('toggle-scratchpad');
         Main.wm.removeKeybinding('move-to-scratchpad');
+        const original = Main.wm._showWorkspaceSwitcher.bind(Main.wm);
+        for (let n = 1; n <= WORKSPACE_KEYS; n++)
+            Meta.keybindings_set_custom_handler(`move-to-workspace-${n}`, original);
         global.workspace_manager.disconnectObject(this);
         global.display.disconnectObject(this);
         if (this._timeout)
@@ -157,14 +172,7 @@ export default class OmarchyScratchpad extends Extension {
         if (!window || window.get_window_type() !== Meta.WindowType.NORMAL)
             return;
         if (this._windows.includes(window)) {
-            // Back to normal: tile it again on the current workspace
-            this._forget(window);
-            window.unmake_above();
-            this._toggleMosaicFloating(window);
-            if (this._shown)
-                this._windows.length ? this._layout() : this._hide();
-            this._update();
-            this._notify('Back from scratchpad');
+            this._notify('Super+Shift+1…5 moves it to a workspace');
             return;
         }
         this._windows.push(window);
@@ -184,6 +192,16 @@ export default class OmarchyScratchpad extends Extension {
         });
         this._update();
         this._notify('Moved to scratchpad');
+    }
+
+    // Out of the scratchpad: normal window again, tiled by Mosaic
+    _release(window) {
+        this._forget(window);
+        window.unmake_above();
+        this._toggleMosaicFloating(window);
+        if (this._shown)
+            this._windows.length ? this._layout() : this._hide();
+        this._update();
     }
 
     _forget(window) {
@@ -209,7 +227,7 @@ export default class OmarchyScratchpad extends Extension {
 
     // Mosaic tiles every normal window; its own float toggle (Super+G by
     // default) acts on the focused window, so focus it and send that key
-    // once Super and Alt are released.
+    // once Super, Alt and Shift are released.
     _toggleMosaicFloating(window, then = null) {
         if (Main.extensionManager.lookup(MOSAIC)?.state !== 1) {
             then?.();
@@ -222,7 +240,7 @@ export default class OmarchyScratchpad extends Extension {
         this._timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => {
             const [, , mods] = global.get_pointer();
             const held = mods & (Clutter.ModifierType.MOD4_MASK | Clutter.ModifierType.SUPER_MASK |
-                Clutter.ModifierType.MOD1_MASK);
+                Clutter.ModifierType.MOD1_MASK | Clutter.ModifierType.SHIFT_MASK);
             if (held && ++tries < 100)
                 return GLib.SOURCE_CONTINUE;
             this._timeout = 0;
