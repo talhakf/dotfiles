@@ -1,12 +1,29 @@
-onboarding = false
-# Herdr follows the terminal palette (black with green accents)
+# Herdr follows the terminal palette and switches with the system style
 [theme]
 name = "terminal"
+auto_switch = true
+light_name = "terminal"
+dark_name = "terminal"
 
 [theme.custom]
 accent = "#3ddc84"
 active_row_bg = "#181818"
 selection_bg = "#181818"
+
+# Light: soft grays instead of black, and no washed-out pale text
+[theme.custom.light]
+accent = "#1f9d55"
+text = "#3a3a3c"
+subtext0 = "#6e6e73"
+overlay0 = "#8e8e93"
+overlay1 = "#6e6e73"
+surface0 = "#ececee"
+surface1 = "#e2e2e5"
+surface_dim = "#f4f4f5"
+panel_bg = "#f4f4f5"
+sidebar_bg = "#f4f4f5"
+active_row_bg = "#e4e4e7"
+selection_bg = "#e4e4e7"
 
 [ui]
 status_indicators = "dots"
