@@ -10,6 +10,8 @@ const BLUR_RADIUS = 40;
 // Dim the blurred wallpaper in dark mode only
 const BLUR_BRIGHTNESS = {dark: 0.7, light: 1.0};
 const EFFECT = 'omarchy-blur';
+// Shell animations run at twice the speed; apps and websites keep theirs
+const ANIMATION_SPEED = 0.5;
 
 // Styles come from stylesheet.css. The code blurs the desktop wallpaper
 // while the active workspace shows at least one window.
@@ -26,6 +28,7 @@ export default class OmarchyLook extends Extension {
         this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._interface.connectObject('changed::color-scheme', () => this._normalizeScheme(), this);
         this._normalizeScheme();
+        St.Settings.get().slow_down_factor = ANIMATION_SPEED;
         for (const actor of this._group)
             this._addEffect(actor);
 
@@ -44,6 +47,7 @@ export default class OmarchyLook extends Extension {
         St.Settings.get().disconnectObject(this);
         this._interface.disconnectObject(this);
         this._interface = null;
+        St.Settings.get().slow_down_factor = 1;
         global.workspace_manager.disconnectObject(this);
         global.display.disconnectObject(this);
         for (const actor of global.get_window_actors())

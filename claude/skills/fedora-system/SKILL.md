@@ -16,7 +16,7 @@ You are helping Talha manage his own laptop. Act like a careful sysadmin: inspec
 ## Current setup (check `~/dotfiles/README.md` for details)
 - `~/dotfiles` (private GitHub repo) is the source of truth. `gnome/apply.sh` reproduces the user-level setup and must stay safe to run repeatedly.
 - After a change: update `apply.sh` and `README.md`, then commit and push (the git history is the changelog). README and commit messages are in English; commit rules are in `~/.claude/CLAUDE.md`.
-- Desktop: five fixed workspaces, animations off, fast key repeat, Super alone does nothing (`overlay-key ''`), overview and app grid only via workspace dots, gesture or touch, Brave as the only browser.
+- Desktop: five fixed workspaces, animations on (turning them off makes browsers report prefers-reduced-motion to every website), shell animations at double speed via `St.Settings.slow_down_factor` in `omarchy-look`, fast key repeat, Super alone does nothing (`overlay-key ''`), overview and app grid only via workspace dots, gesture or touch, Brave as the only browser.
 - Own extensions in `gnome/extensions/`, symlinked into place (all `@talhakf`):
   - `omarchy-look`: shell styles, plus blurring the wallpaper only while the active workspace has windows (`Shell.BlurEffect` on `Main.layoutManager._backgroundGroup`)
   - `omarchy-launcher`: launcher on Super+Space (sections, type labels, action bar with keycaps; starting an app that is already running opens a new window when the app supports it), emoji picker on Super+., clipboard history on Super+V (pin with Ctrl+P, delete with Ctrl+D; saved in `~/.local/share/omarchy/clipboard-history.json`, limited to 30 recent + 20 pinned entries; skips password manager entries), keybinding help on Super+K, power actions

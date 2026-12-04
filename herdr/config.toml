@@ -1,3 +1,4 @@
+onboarding = false
 # Herdr follows the terminal palette and switches with the system style
 [theme]
 name = "terminal"

@@ -8,7 +8,7 @@ M=org.gnome.settings-daemon.plugins.media-keys
 # 5 feste Workspaces, keine Animationen
 gsettings set org.gnome.mutter dynamic-workspaces false
 gsettings set org.gnome.desktop.wm.preferences num-workspaces 5
-gsettings set org.gnome.desktop.interface enable-animations false
+gsettings set org.gnome.desktop.interface enable-animations true
 
 # Super+1..9 vom Dash lösen
 for i in $(seq 1 9); do gsettings set $S switch-to-application-$i "[]"; done
