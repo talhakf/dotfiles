@@ -1,1 +1,1 @@
-{"uuid": "omarchy-launcher@talhakf", "name": "Omarchy Launcher", "description": "Small centered app launcher on Super+Space", "shell-version": ["51"], "settings-schema": "org.gnome.shell.extensions.omarchy-launcher"}
+{"uuid": "omarchy-launcher@talhakf", "name": "Omarchy Launcher", "description": "Launcher on Super+Space with commands, plus emoji picker, clipboard history and keybinding help", "shell-version": ["51"], "settings-schema": "org.gnome.shell.extensions.omarchy-launcher"}

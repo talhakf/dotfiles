@@ -56,7 +56,7 @@ const KEYBINDINGS = [
     ['Super+Space', 'Launcher'],
     ['Super+K', 'Keybinding help'],
     ['Super+Return', 'Terminal'],
-    ['Super+Shift+B', 'Brave'],
+    ['Super+Shift+B', 'Browser'],
     ['Super+Shift+F', 'Files'],
     ['Super+Ctrl+Return', 'Agents (Herdr)'],
     ['Super+Alt+Return', 'Claude Code'],
@@ -72,7 +72,7 @@ const KEYBINDINGS = [
     ['Super+T', 'Tile mode'],
     ['Super+H', 'Minimize window'],
     ['Super+1…5', 'Switch workspace'],
-    ['Super+Shift+1…5', 'Move window to workspace'],
+    ['Super+Shift+1…5', 'Move window to workspace (also out of the scratchpad)'],
     ['Super+Tab', 'Switch apps'],
     ['Super+C / X', 'Copy / cut'],
     ['Super+V', 'Clipboard history'],
@@ -81,10 +81,9 @@ const KEYBINDINGS = [
     ['Super+M', 'Notifications'],
     ['Super+S', 'Show or hide scratchpad'],
     ['Super+Alt+S', 'Move window to scratchpad'],
-    ['Super+Shift+1…5', 'Move scratchpad window to a workspace'],
     ['Super+L', 'Lock screen'],
     ['Super+Ctrl+Space', 'Switch keyboard layout'],
-    ['Print', 'Screenshot'],
+    ['Print', 'Screenshot or screen recording'],
 ];
 
 function categoryOf(app) {

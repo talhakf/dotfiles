@@ -13,11 +13,11 @@ Dotfiles that turn a stock **Fedora Workstation with GNOME** into a keyboard-fir
 - **Clipboard history** on `Super+V` with pinning and deleting; it survives restarts but stays small.
 - **Emoji picker** on `Super+.` and a searchable **keybinding help** on `Super+K`.
 - **Automatic tiling** with the Mosaic extension, plus a **scratchpad**: a hidden workspace that `Super+S` lays over the current one, its windows side by side above a dimmed desktop.
-- **Omarchy keybindings**: `Super+1…5` for workspaces, `Super+W` to close, `Super+C/V/X` for copy and paste in every app, terminals included.
+- **Omarchy keybindings**: `Super+1…5` for workspaces, `Super+W` to close, `Super+C`/`Super+X`/`Super+Shift+V` for copy, cut and paste in every app, terminals included.
 - **Light and dark** styles for everything, switching on its own at sunrise and sunset.
 - **Matching boot experience**: login screen, boot splash and boot menu in the same style.
 - **Indicators left of the clock** for screen recording, stay awake, night light and do not disturb: active ones light up, the rest appear when you hover the clock, with a tooltip for each. The clock itself never moves.
-- **Passwordless sudo on a timer** (15 min, 1 h or 8 h from the launcher) with a red top bar indicator; sudo itself ends it.
+- **Passwordless sudo on a timer** (15 min, 1 h or 8 h from the launcher) with a red indicator showing the time left; sudo itself ends it.
 - **Agent workflow**: shortcuts for [Herdr](https://github.com/herdrdev/herdr) and Claude Code.
 
 <p align="center">
@@ -40,6 +40,9 @@ Dotfiles that turn a stock **Fedora Workstation with GNOME** into a keyboard-fir
 | `Super+Arrows` / `Super+Shift+Arrows` | Focus / move tiled windows |
 | `Super+Alt+Arrows` | Resize tiled window |
 | `Super+J` / `Super+G` / `Super+Y` | Split direction / float / tiling on or off |
+| `Super+T` | Tile mode: place a window with the arrows, `Enter` confirms |
+| `Super+H` | Minimize window |
+| `Super+Tab` | Switch apps |
 | `Super+S` / `Super+Alt+S` | Show scratchpad / move window into it (`Super+Shift+1…5` moves it out) |
 | `Super+C` / `Super+X` / `Super+Shift+V` | Copy / cut / paste, in every app |
 | `Super+V` | Clipboard history |
@@ -47,6 +50,8 @@ Dotfiles that turn a stock **Fedora Workstation with GNOME** into a keyboard-fir
 | `Super+Ctrl+Return` / `Super+Ctrl+K` | Herdr / Herdr keybindings |
 | `Super+Alt+Return` | Claude Code |
 | `Super+M` | Notifications |
+| `Super+L` | Lock screen |
+| `Print` | Screenshot or screen recording |
 | `Super+Ctrl+Space` | Switch keyboard layout |
 
 `Super` alone does nothing. The GNOME overview, including the app grid, is still there for touch and tablet mode: click the workspace dots in the top bar or swipe up with three fingers.
@@ -79,11 +84,11 @@ Every part ships both styles and follows the system setting. `gnome/auto-theme.p
 | Path | Contents |
 |---|---|
 | `gnome/apply.sh` | Applies all user-level settings |
-| `gnome/extensions/` | Own GNOME Shell extensions: look, launcher, clipboard, scratchpad, workspace dots |
+| `gnome/extensions/` | Own GNOME Shell extensions: look, launcher, clipboard, scratchpad, indicators, workspace dots |
 | `gnome/gtk/gtk.css` | Colors for GTK and libadwaita apps |
 | `gnome/ptyxis/` | Terminal palette |
 | `herdr/` | Herdr config |
-| `system/` | Login screen, boot splash (Plymouth) and boot menu (GRUB) |
+| `system/` | Login screen, boot splash (Plymouth), boot menu (GRUB) and timed passwordless sudo |
 | `systemd/user/` | Timer for the automatic light and dark switch |
 | `claude/` | Optional Claude Code skill and settings for maintaining this setup |
 
@@ -93,6 +98,7 @@ Every part ships both styles and follows the system setting. `gnome/auto-theme.p
 - Boot splash: `sudo plymouth-set-default-theme -R bgrt` (or your previous theme).
 - Boot menu: copy `/etc/default/grub.before-dotfiles` and `/boot/grub2/grub.cfg.before-dotfiles` back.
 - Login screen: delete `/etc/dconf/db/gdm.d/90-dotfiles` and run `sudo dconf update`.
+- Sudo: delete `/etc/sudoers.d/50-omarchy-defaults`, the helpers `/usr/local/libexec/omarchy-sudo-*` and `/usr/share/polkit-1/actions/org.omarchy.sudo.policy`.
 
 ## Credits and license
 
