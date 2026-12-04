@@ -262,3 +262,8 @@ fi
 
 # GNOME turns all extensions off after a shell crash; turn them back on
 gsettings set org.gnome.shell disable-user-extensions false
+
+# Podman API socket for the Pods app (flatpak com.github.marhkb.Pods)
+if command -v podman >/dev/null; then
+  systemctl --user enable --now podman.socket >/dev/null 2>&1
+fi
