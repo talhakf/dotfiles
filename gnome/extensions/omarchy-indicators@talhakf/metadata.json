@@ -1,1 +1,1 @@
-{"uuid": "omarchy-indicators@talhakf", "name": "Omarchy Indicators", "description": "State indicators next to the workspace dots: recording, stay awake, night light, do not disturb, passwordless sudo", "shell-version": ["51"]}
+{"uuid": "omarchy-indicators@talhakf", "name": "Omarchy Indicators", "description": "State indicators left of the clock: recording, stay awake, night light, do not disturb, passwordless sudo", "shell-version": ["51"]}

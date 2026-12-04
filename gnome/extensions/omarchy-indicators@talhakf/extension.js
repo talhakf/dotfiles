@@ -1,6 +1,7 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -15,6 +16,24 @@ const INHIBIT_IDLE_AND_SUSPEND = 4 | 8;
 // from there opens the on-screen keyboard instead of resizing a window
 const TABLET_BOTTOM_STRIP = 28;
 
+// Takes no width in the panel layout and draws its child to its left,
+// so the centered clock next to it never moves
+const LeftHanger = GObject.registerClass(
+class LeftHanger extends St.Widget {
+    vfunc_get_preferred_width(_forHeight) {
+        return [0, 0];
+    }
+
+    vfunc_allocate(box) {
+        this.set_allocation(box);
+        const child = this.get_first_child();
+        if (!child)
+            return;
+        const [, width] = child.get_preferred_width(-1);
+        child.allocate(new Clutter.ActorBox({x1: -width, y1: 0, x2: 0, y2: box.get_height()}));
+    }
+});
+
 const run = argv => {
     try {
         return Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE);
@@ -24,9 +43,10 @@ const run = argv => {
     }
 };
 
-// Indicators next to the workspace dots. Active ones are shown; inactive ones
-// appear faintly while the pointer is over the dots or the indicators. Click
-// toggles; hovering shows a tooltip with name and state.
+// Indicators left of the clock. They hang out of a zero-width holder, so
+// showing or hiding them never moves the centered clock. Active ones are
+// shown; inactive ones appear faintly while the pointer is over the clock or
+// the indicators. Click toggles; hovering shows a tooltip with name and state.
 export default class OmarchyIndicators extends Extension {
     enable() {
         this._notifications = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
@@ -102,10 +122,12 @@ export default class OmarchyIndicators extends Extension {
         this._tooltip = new St.Label({style_class: 'omarchy-tooltip', visible: false});
         Main.layoutManager.addTopChrome(this._tooltip);
 
-        const dots = Main.panel.statusArea.activities;
-        dots.container.get_parent().insert_child_above(this._box, dots.container);
+        this._holder = new LeftHanger({y_expand: true});
+        this._holder.add_child(this._box);
+        const date = Main.panel.statusArea.dateMenu;
+        date.container.get_parent().insert_child_below(this._holder, date.container);
 
-        dots.connectObject('notify::hover', () => this._hover(), this);
+        date.connectObject('notify::hover', () => this._hover(), this);
         this._box.connectObject('notify::hover', () => this._hover(), this);
         Main.screenshotUI.connectObject('notify::screencast-in-progress', () => this._sync(), this);
         this._notifications.connectObject('changed::show-banners', () => this._sync(), this);
@@ -161,7 +183,7 @@ export default class OmarchyIndicators extends Extension {
         this._hideTimeout = 0;
         this._monitor.cancel();
         this._monitor = null;
-        Main.panel.statusArea.activities.disconnectObject(this);
+        Main.panel.statusArea.dateMenu.disconnectObject(this);
         Main.layoutManager.removeChrome(this._tooltip);
         this._tooltip.destroy();
         this._tooltip = null;
@@ -171,7 +193,8 @@ export default class OmarchyIndicators extends Extension {
         if (this._inhibitCookie !== null)
             this._callSession('Uninhibit', new GLib.Variant('(u)', [this._inhibitCookie])).catch(() => {});
         this._inhibitCookie = null;
-        this._box.destroy();
+        this._holder.destroy();
+        this._holder = null;
         this._box = null;
         this._items = null;
         this._notifications = null;
@@ -243,7 +266,7 @@ export default class OmarchyIndicators extends Extension {
     // Reveal inactive indicators while hovering; hide after a short delay so
     // the clock shifting a little does not make them flicker
     _hover() {
-        const hovered = this._box.hover || Main.panel.statusArea.activities.hover;
+        const hovered = this._box.hover || Main.panel.statusArea.dateMenu.hover;
         if (this._hideTimeout) {
             GLib.source_remove(this._hideTimeout);
             this._hideTimeout = 0;
