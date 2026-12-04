@@ -23,19 +23,19 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --accent-color: #3ddc84;
-    --window-bg-color: #0f0f0f;
+    --window-bg-color: #1f1f22;
     --window-fg-color: #ececec;
-    --view-bg-color: #0b0b0b;
+    --view-bg-color: #1a1a1d;
     --view-fg-color: #ececec;
-    --headerbar-bg-color: #0f0f0f;
+    --headerbar-bg-color: #1f1f22;
     --headerbar-fg-color: #ececec;
     --headerbar-border-color: rgba(255, 255, 255, 0.08);
-    --sidebar-bg-color: #0b0b0b;
+    --sidebar-bg-color: #1a1a1d;
     --sidebar-fg-color: #ececec;
-    --secondary-sidebar-bg-color: #0b0b0b;
-    --card-bg-color: #181818;
-    --popover-bg-color: #181818;
-    --dialog-bg-color: #181818;
+    --secondary-sidebar-bg-color: #1a1a1d;
+    --card-bg-color: #2a2a2e;
+    --popover-bg-color: #2a2a2e;
+    --dialog-bg-color: #2a2a2e;
     --border-color: rgba(255, 255, 255, 0.08);
   }
 }

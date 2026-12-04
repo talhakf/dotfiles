@@ -23,10 +23,10 @@ Color14=#1aa596
 Color15=#f4f4f5
 
 [Dark]
-Background=#0b0b0b
+Background=#1f1f22
 Foreground=#ececec
 Cursor=#3ddc84
-Color0=#1c1c1c
+Color0=#2a2a2e
 Color1=#ff5f6d
 Color2=#3ddc84
 Color3=#e5c76b

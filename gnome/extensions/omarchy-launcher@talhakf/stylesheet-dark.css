@@ -1,10 +1,10 @@
-/* Palette: base #0f0f0f, raised #181818, line rgba(255,255,255,0.08),
+/* Palette: base #1f1f22, raised #2a2a2e, line rgba(255,255,255,0.08),
    text #ececec, muted #8b8b8b, accent #3ddc84 */
 .modal-dialog.omarchy-launcher {
     width: 680px;
     padding: 0;
     color: #ececec;
-    background-color: #0f0f0f;
+    background-color: #1f1f22;
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 14px;
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
@@ -52,7 +52,7 @@
 .omarchy-launcher-footer {
     padding: 9px 12px 9px 16px;
     spacing: 8px;
-    background-color: #0b0b0b;
+    background-color: #1a1a1d;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 0 0 14px 14px;
     font-size: 12px;

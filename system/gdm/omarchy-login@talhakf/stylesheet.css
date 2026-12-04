@@ -8,7 +8,7 @@
 
 .login-dialog .login-dialog-prompt-entry,
 .login-dialog .login-dialog-prompt-entry:hover {
-    background-color: rgba(15, 15, 15, 0.85);
+    background-color: rgba(31, 31, 34, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 10px;
 }

@@ -1,8 +1,8 @@
-/* Palette: base #0f0f0f, raised #181818, line rgba(255,255,255,0.08),
+/* Palette: base #1f1f22, raised #2a2a2e, line rgba(255,255,255,0.08),
    text #ececec, muted #8b8b8b, accent #3ddc84. Radii: 14 surfaces, 8 items. */
 
 /* Top bar */
-#panel { background-color: #000000; color: #ececec; height: 30px; font-weight: 500; }
+#panel { background-color: #18181b; color: #ececec; height: 30px; font-weight: 500; }
 #panel .panel-button { border-radius: 8px; }
 #panel .panel-button:hover, #panel .panel-button:active, #panel .panel-button:checked {
     background-color: rgba(255, 255, 255, 0.08);
@@ -11,7 +11,7 @@
 /* Floating surfaces */
 .popup-menu-content, .quick-settings, .candidate-popup-content,
 .modal-dialog, .switcher-list, .osd-window, .resize-popup {
-    background-color: #0f0f0f;
+    background-color: #1f1f22;
     color: #ececec;
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 14px;
@@ -34,14 +34,14 @@
 .quick-toggle-has-menu .quick-toggle:ltr { border-radius: 10px 0 0 10px; }
 .quick-toggle-has-menu .quick-toggle-menu-button:ltr { border-radius: 0 10px 10px 0; }
 .quick-toggle-menu {
-    background-color: #181818;
+    background-color: #2a2a2e;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
 }
 
 /* Notifications and calendar */
 .notification-banner, .message, .events-button, .world-clocks-button, .weather-button {
-    background-color: #181818;
+    background-color: #2a2a2e;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
 }
@@ -51,11 +51,11 @@
 .switcher-list .item-box:selected { background-color: rgba(255, 255, 255, 0.10); }
 
 /* Overview */
-#overviewGroup { background-color: #050505; }
+#overviewGroup { background-color: #161619; }
 .workspace-background { border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
 
 .search-entry, .search-entry:hover, .search-entry:focus {
-    background-color: #0f0f0f;
+    background-color: #1f1f22;
     border-radius: 10px;
     color: #ececec;
 }
@@ -64,7 +64,7 @@
 .search-section-content, .overview-tile, .grid-search-result, .app-folder { border-radius: 10px; }
 
 .workspace-thumbnails .workspace-thumbnail {
-    background-color: #0f0f0f;
+    background-color: #1f1f22;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 8px;
 }
@@ -72,7 +72,7 @@
 
 /* Dock */
 #dash .dash-background {
-    background-color: #0f0f0f;
+    background-color: #1f1f22;
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 16px;
 }

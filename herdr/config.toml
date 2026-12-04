@@ -7,8 +7,8 @@ dark_name = "terminal"
 
 [theme.custom]
 accent = "#3ddc84"
-active_row_bg = "#181818"
-selection_bg = "#181818"
+active_row_bg = "#2a2a2e"
+selection_bg = "#2a2a2e"
 
 # Light: soft grays instead of black, and no washed-out pale text
 [theme.custom.light]

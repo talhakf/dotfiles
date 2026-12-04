@@ -36,7 +36,7 @@ You are helping Talha manage his own laptop. Act like a careful sysadmin: inspec
 - Not in the repo, install by hand on a new system: Inter (`rsms-inter-fonts`), Mosaic, Brave, LocalSend (Flatpak), Herdr.
 
 ## Design language
-- Dark, calm, rounded: base `#0f0f0f`, raised `#181818`, lines `rgba(255,255,255,0.08)`, text `#ececec`, muted `#8b8b8b`, accent green `#3ddc84`, radii 14px for surfaces and 8px for items, font Inter. Keep every new UI piece (shell, apps, boot) in this style.
+- Dark, calm, rounded: base `#1f1f22` (soft charcoal, not black), raised `#2a2a2e`, lines `rgba(255,255,255,0.08)`, text `#ececec`, muted `#8b8b8b`, accent green `#3ddc84`, radii 14px for surfaces and 8px for items, font Inter. Keep every new UI piece (shell, apps, boot) in this style.
 - Name the inspirations (Omarchy, Raycast) only in `README.md` (as inspiration) and `CREDITS.md` (as sources); not in code, comments, other docs or commits.
 - `README.md` is public-facing and general: no personal hostnames, paths, accounts or machine details. Screenshots in `docs/screenshots/` come from the nested session with neutral sample data.
 - Wallpapers are downloaded (wallhaven.cc), not generated. Current one: wallhaven `vpo7gm` (black and white, tinted with the accent green by `gnome/tint-wallpaper.py`), downloaded to `~/Pictures/Wallpapers/` by `apply.sh` and tinted in a dark and a light variant. Never commit third-party images; credit every external source in `CREDITS.md`.
