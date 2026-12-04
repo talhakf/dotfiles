@@ -3,3 +3,15 @@
 .omarchy-indicator StLabel { font-weight: 600; }
 .omarchy-indicator-recording:on, .omarchy-indicator-sudo:on { color: #ff5f6d; }
 .omarchy-indicator-awake:on, .omarchy-indicator-nightlight:on, .omarchy-indicator-dnd:on, .omarchy-indicator-keyboard:on { color: #3ddc84; }
+.omarchy-tooltip {
+    padding: 5px 10px;
+    font-size: 12px;
+    color: #ececec;
+    background-color: #181818;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 8px;
+}
+/* Small icons and tight spacing */
+#panel .omarchy-indicator { -natural-hpadding: 5px; -minimum-hpadding: 3px; }
+.omarchy-indicator StIcon { icon-size: 13px; }
+.omarchy-indicator StLabel { font-size: 12px; }

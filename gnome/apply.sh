@@ -41,8 +41,8 @@ add() {
 add omarchy-terminal Terminal "ptyxis --new-window" "<Super>Return"
 add omarchy-files Files "nautilus --new-window" "<Super><Shift>f"
 add omarchy-browser Browser "gtk-launch brave-browser.desktop" "<Super><Shift>b"
-add omarchy-agents Agents "ptyxis --new-window -x $HOME/.local/bin/herdr" "<Super><Control>Return"
-add omarchy-claude Claude "ptyxis --new-window -d $HOME -x claude" "<Super><Shift><Control>a"
+add omarchy-agents Agents "ptyxis -x $HOME/.local/bin/herdr" "<Super><Control>Return"
+add omarchy-claude Claude "ptyxis -d $HOME -x claude" "<Super><Shift><Control>a"
 gsettings set $M custom-keybindings "['$BASE/omarchy-terminal/', '$BASE/omarchy-files/', '$BASE/omarchy-browser/', '$BASE/omarchy-agents/', '$BASE/omarchy-claude/']"
 echo "Fertig."
 

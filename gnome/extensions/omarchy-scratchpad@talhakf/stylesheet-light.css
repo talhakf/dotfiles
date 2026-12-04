@@ -1,3 +1,5 @@
 .omarchy-scratchpad-indicator { spacing: 4px; }
 .omarchy-scratchpad-indicator StLabel { font-weight: 600; }
 #panel .panel-button:checked .omarchy-scratchpad-indicator { color: #1f9d55; }
+.omarchy-scratchpad-indicator StIcon { icon-size: 13px; }
+.omarchy-scratchpad-indicator StLabel { font-size: 12px; }

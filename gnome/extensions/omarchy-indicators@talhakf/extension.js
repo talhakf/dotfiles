@@ -22,8 +22,9 @@ const run = argv => {
     }
 };
 
-// Indicators next to the clock. Active ones are shown; inactive ones appear
-// faintly while the pointer is over the clock or the indicators. Click toggles.
+// Indicators next to the workspace dots. Active ones are shown; inactive ones
+// appear faintly while the pointer is over the dots or the indicators. Click
+// toggles; hovering shows a tooltip with name and state.
 export default class OmarchyIndicators extends Extension {
     enable() {
         this._notifications = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
@@ -36,24 +37,24 @@ export default class OmarchyIndicators extends Extension {
 
         this._items = [
             {
-                name: 'recording', icon: 'media-record-symbolic',
+                name: 'recording', title: 'Screen recording', icon: 'media-record-symbolic',
                 active: () => Main.screenshotUI.screencast_in_progress,
                 toggle: () => (Main.screenshotUI.screencast_in_progress
                     ? Main.screenshotUI.stopScreencast() : Main.screenshotUI.open(1)),
             },
             {
-                name: 'awake', icon: 'weather-clear-symbolic',
+                name: 'awake', title: 'Stay awake', icon: 'weather-clear-symbolic',
                 active: () => this._inhibitCookie !== null,
                 toggle: () => this._toggleAwake(),
             },
             {
-                name: 'nightlight', icon: 'night-light-symbolic',
+                name: 'nightlight', title: 'Night light', icon: 'night-light-symbolic',
                 active: () => this._color.get_boolean('night-light-enabled'),
                 toggle: () => this._color.set_boolean('night-light-enabled',
                     !this._color.get_boolean('night-light-enabled')),
             },
             {
-                name: 'dnd', icon: 'notifications-disabled-symbolic',
+                name: 'dnd', title: 'Do not disturb', icon: 'notifications-disabled-symbolic',
                 active: () => !this._notifications.get_boolean('show-banners'),
                 toggle: () => this._notifications.set_boolean('show-banners',
                     !this._notifications.get_boolean('show-banners')),
@@ -61,13 +62,13 @@ export default class OmarchyIndicators extends Extension {
             {
                 // On-screen keyboard for touch use; GNOME only enables it by
                 // itself when it detects tablet mode
-                name: 'keyboard', icon: 'input-keyboard-symbolic',
+                name: 'keyboard', title: 'On-screen keyboard', icon: 'input-keyboard-symbolic',
                 active: () => this._a11y.get_boolean('screen-keyboard-enabled'),
                 toggle: () => this._a11y.set_boolean('screen-keyboard-enabled',
                     !this._a11y.get_boolean('screen-keyboard-enabled')),
             },
             {
-                name: 'sudo', icon: 'changes-allow-symbolic',
+                name: 'sudo', title: 'Passwordless sudo', icon: 'changes-allow-symbolic',
                 active: () => this._sudoLeft() > 0,
                 toggle: () => {
                     const proc = run(this._sudoLeft() > 0
@@ -99,15 +100,20 @@ export default class OmarchyIndicators extends Extension {
             item.button.connect('clicked', () => {
                 item.toggle();
                 this._sync();
+                this._showTooltip(item);
             });
+            item.button.connect('notify::hover', () =>
+                (item.button.hover ? this._showTooltip(item) : this._hideTooltip()));
             this._box.add_child(item.button);
         }
 
-        const date = Main.panel.statusArea.dateMenu;
-        const center = date.container.get_parent();
-        center.insert_child_above(this._box, date.container);
+        this._tooltip = new St.Label({style_class: 'omarchy-tooltip', visible: false});
+        Main.layoutManager.addTopChrome(this._tooltip);
 
-        date.connectObject('notify::hover', () => this._hover(), this);
+        const dots = Main.panel.statusArea.activities;
+        dots.container.get_parent().insert_child_above(this._box, dots.container);
+
+        dots.connectObject('notify::hover', () => this._hover(), this);
         this._box.connectObject('notify::hover', () => this._hover(), this);
         Main.screenshotUI.connectObject('notify::screencast-in-progress', () => this._sync(), this);
         this._notifications.connectObject('changed::show-banners', () => this._sync(), this);
@@ -129,7 +135,10 @@ export default class OmarchyIndicators extends Extension {
         this._hideTimeout = 0;
         this._monitor.cancel();
         this._monitor = null;
-        Main.panel.statusArea.dateMenu.disconnectObject(this);
+        Main.panel.statusArea.activities.disconnectObject(this);
+        Main.layoutManager.removeChrome(this._tooltip);
+        this._tooltip.destroy();
+        this._tooltip = null;
         Main.screenshotUI.disconnectObject(this);
         this._notifications.disconnectObject(this);
         this._color.disconnectObject(this);
@@ -171,10 +180,33 @@ export default class OmarchyIndicators extends Extension {
         this._sync();
     }
 
+    _describe(item) {
+        if (!item.active())
+            return `${item.title}: off`;
+        return item.label ? `${item.title}: ${item.label()} left, click to end` : `${item.title}: on`;
+    }
+
+    _showTooltip(item) {
+        this._tooltip.text = this._describe(item);
+        this._tooltip.show();
+        const [x, y] = item.button.get_transformed_position();
+        const [width, height] = item.button.get_transformed_size();
+        const [tipWidth] = this._tooltip.get_preferred_width(-1);
+        const monitor = Main.layoutManager.primaryMonitor;
+        this._tooltip.set_position(
+            Math.max(monitor.x + 4, Math.min(Math.round(x + width / 2 - tipWidth / 2),
+                monitor.x + monitor.width - tipWidth - 4)),
+            Math.round(y + height + 6));
+    }
+
+    _hideTooltip() {
+        this._tooltip.hide();
+    }
+
     // Reveal inactive indicators while hovering; hide after a short delay so
     // the clock shifting a little does not make them flicker
     _hover() {
-        const hovered = this._box.hover || Main.panel.statusArea.dateMenu.hover;
+        const hovered = this._box.hover || Main.panel.statusArea.activities.hover;
         if (this._hideTimeout) {
             GLib.source_remove(this._hideTimeout);
             this._hideTimeout = 0;

@@ -16,7 +16,7 @@ Dotfiles that turn a stock **Fedora Workstation with GNOME** into a keyboard-fir
 - **Omarchy keybindings**: `Super+1…5` for workspaces, `Super+W` to close, `Super+C/V/X` for copy and paste in every app, terminals included.
 - **Light and dark** styles for everything, switching on its own at sunrise and sunset.
 - **Matching boot experience**: login screen, boot splash and boot menu in the same style.
-- **Indicators next to the clock** for screen recording, stay awake, night light, do not disturb and the on-screen keyboard: active ones light up, the rest appear when you hover the clock.
+- **Indicators next to the workspace dots** for screen recording, stay awake, night light, do not disturb and the on-screen keyboard: active ones light up, the rest appear when you hover the workspace dots, with a tooltip for each.
 - **Passwordless sudo on a timer** (15 min, 1 h or 8 h from the launcher) with a red top bar indicator; sudo itself ends it.
 - **Agent workflow**: shortcuts for [Herdr](https://github.com/herdrdev/herdr) and Claude Code.
 
