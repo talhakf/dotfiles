@@ -12,7 +12,7 @@ Dotfiles that turn a stock **Fedora Workstation with GNOME** into a keyboard-fir
 - **Launcher** on `Super+Space`: favorites, apps grouped by category, commands, power actions and an action bar with keycaps. Starting an app that is already open gives you a new window.
 - **Clipboard history** on `Super+V` with pinning and deleting; it survives restarts but stays small.
 - **Emoji picker** on `Super+.` and a searchable **keybinding help** on `Super+K`.
-- **Automatic tiling** with the Mosaic extension, plus a **scratchpad**: a hidden workspace that `Super+S` lays over the current one, its windows side by side above a dimmed desktop.
+- **Automatic tiling** with the Mosaic extension, plus a **scratchpad**: a hidden workspace that `Super+S` lays over the current one, its windows side by side above a dimmed desktop. Apps you open while it is shown go straight into it.
 - **Omarchy keybindings**: `Super+1…5` for workspaces, `Super+W` to close, `Super+C`/`Super+X`/`Super+Shift+V` for copy, cut and paste in every app, terminals included.
 - **Light and dark** styles for everything, switching on its own at sunrise and sunset.
 - **Matching boot experience**: login screen, boot splash and boot menu in the same style.

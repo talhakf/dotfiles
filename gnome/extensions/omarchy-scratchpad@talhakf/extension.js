@@ -11,8 +11,8 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 // The scratchpad works like a hidden workspace laid over the current one:
 // Super+S shows its windows large and side by side above a dimmed desktop,
 // Super+Alt+S sends the focused window there, Super+Shift+1…5 moves it out to
-// a workspace. It hides again on a workspace switch, on Super+S, or by
-// clicking the dimmed area.
+// a workspace. Windows opened while it is shown go into it. It hides again on
+// a workspace switch, on Super+S, or by clicking the dimmed area.
 const GAP = 10;
 const MOSAIC = 'gnome-mosaic@jardon.github.com';
 const ICON = 'view-dual-symbolic';
@@ -56,7 +56,10 @@ export default class OmarchyScratchpad extends Extension {
         }
 
         global.workspace_manager.connectObject('active-workspace-changed', () => this._hide(), this);
-        global.display.connectObject('restacked', () => this._placeDim(), this);
+        global.display.connectObject(
+            'restacked', () => this._placeDim(),
+            'window-created', (_display, window) => this._onWindowCreated(window),
+            this);
         this._update();
     }
 
@@ -175,6 +178,26 @@ export default class OmarchyScratchpad extends Extension {
             this._notify('Super+Shift+1…5 moves it to a workspace');
             return;
         }
+        this._adopt(window);
+        this._notify('Moved to scratchpad');
+    }
+
+    // New windows join the scratchpad while it is shown (dialogs stay normal)
+    _onWindowCreated(window) {
+        if (!this._shown || window.get_window_type() !== Meta.WindowType.NORMAL ||
+            window.get_transient_for() !== null)
+            return;
+        const actor = window.get_compositor_private();
+        if (!actor)
+            return;
+        const id = actor.connect('first-frame', () => {
+            actor.disconnect(id);
+            if (this._shown && !this._windows.includes(window))
+                this._adopt(window);
+        });
+    }
+
+    _adopt(window) {
         this._windows.push(window);
         window.connectObject('unmanaged', () => {
             this._forget(window);
@@ -191,7 +214,6 @@ export default class OmarchyScratchpad extends Extension {
             }
         });
         this._update();
-        this._notify('Moved to scratchpad');
     }
 
     // Out of the scratchpad: normal window again, tiled by Mosaic
