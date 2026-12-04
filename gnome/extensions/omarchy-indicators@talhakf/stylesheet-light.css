@@ -2,4 +2,4 @@
 .omarchy-indicator-content { spacing: 4px; }
 .omarchy-indicator StLabel { font-weight: 600; }
 .omarchy-indicator-recording:on, .omarchy-indicator-sudo:on { color: #d12f3f; }
-.omarchy-indicator-awake:on, .omarchy-indicator-nightlight:on, .omarchy-indicator-dnd:on { color: #1f9d55; }
+.omarchy-indicator-awake:on, .omarchy-indicator-nightlight:on, .omarchy-indicator-dnd:on, .omarchy-indicator-keyboard:on { color: #1f9d55; }

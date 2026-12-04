@@ -28,6 +28,7 @@ export default class OmarchyIndicators extends Extension {
     enable() {
         this._notifications = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
         this._color = new Gio.Settings({schema_id: 'org.gnome.settings-daemon.plugins.color'});
+        this._a11y = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.applications'});
         this._session = new GnomeSession.SessionManager();
         this._inhibitCookie = null;
         this._revealed = false;
@@ -56,6 +57,14 @@ export default class OmarchyIndicators extends Extension {
                 active: () => !this._notifications.get_boolean('show-banners'),
                 toggle: () => this._notifications.set_boolean('show-banners',
                     !this._notifications.get_boolean('show-banners')),
+            },
+            {
+                // On-screen keyboard for touch use; GNOME only enables it by
+                // itself when it detects tablet mode
+                name: 'keyboard', icon: 'input-keyboard-symbolic',
+                active: () => this._a11y.get_boolean('screen-keyboard-enabled'),
+                toggle: () => this._a11y.set_boolean('screen-keyboard-enabled',
+                    !this._a11y.get_boolean('screen-keyboard-enabled')),
             },
             {
                 name: 'sudo', icon: 'changes-allow-symbolic',
@@ -103,6 +112,7 @@ export default class OmarchyIndicators extends Extension {
         Main.screenshotUI.connectObject('notify::screencast-in-progress', () => this._sync(), this);
         this._notifications.connectObject('changed::show-banners', () => this._sync(), this);
         this._color.connectObject('changed::night-light-enabled', () => this._sync(), this);
+        this._a11y.connectObject('changed::screen-keyboard-enabled', () => this._sync(), this);
         this._monitor = Gio.File.new_for_path(SUDO_STATE).monitor_file(Gio.FileMonitorFlags.NONE, null);
         this._monitor.connect('changed', () => this._sync());
         this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 30, () => {
@@ -123,6 +133,7 @@ export default class OmarchyIndicators extends Extension {
         Main.screenshotUI.disconnectObject(this);
         this._notifications.disconnectObject(this);
         this._color.disconnectObject(this);
+        this._a11y.disconnectObject(this);
         if (this._inhibitCookie !== null)
             this._session.UninhibitAsync(this._inhibitCookie).catch(() => {});
         this._inhibitCookie = null;
@@ -131,6 +142,7 @@ export default class OmarchyIndicators extends Extension {
         this._items = null;
         this._notifications = null;
         this._color = null;
+        this._a11y = null;
         this._session = null;
     }
 
