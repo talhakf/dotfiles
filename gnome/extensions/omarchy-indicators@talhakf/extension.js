@@ -31,7 +31,6 @@ export default class OmarchyIndicators extends Extension {
     enable() {
         this._notifications = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
         this._color = new Gio.Settings({schema_id: 'org.gnome.settings-daemon.plugins.color'});
-        this._a11y = new Gio.Settings({schema_id: 'org.gnome.desktop.a11y.applications'});
         this._inhibitCookie = null;
         this._revealed = false;
         this._hideTimeout = 0;
@@ -59,14 +58,6 @@ export default class OmarchyIndicators extends Extension {
                 active: () => !this._notifications.get_boolean('show-banners'),
                 toggle: () => this._notifications.set_boolean('show-banners',
                     !this._notifications.get_boolean('show-banners')),
-            },
-            {
-                // On-screen keyboard: always visible because hovering is not
-                // possible on a touchscreen. Tapping opens or closes it.
-                name: 'keyboard', title: 'On-screen keyboard', icon: 'input-keyboard-symbolic',
-                always: true,
-                active: () => !!Main.keyboard.visible,
-                toggle: () => this._toggleKeyboard(),
             },
             {
                 name: 'sudo', title: 'Passwordless sudo', icon: 'changes-allow-symbolic',
@@ -119,8 +110,6 @@ export default class OmarchyIndicators extends Extension {
         Main.screenshotUI.connectObject('notify::screencast-in-progress', () => this._sync(), this);
         this._notifications.connectObject('changed::show-banners', () => this._sync(), this);
         this._color.connectObject('changed::night-light-enabled', () => this._sync(), this);
-        this._a11y.connectObject('changed::screen-keyboard-enabled', () => this._sync(), this);
-        Main.keyboard.connectObject('visibility-changed', () => this._sync(), this);
         this._monitor = Gio.File.new_for_path(SUDO_STATE).monitor_file(Gio.FileMonitorFlags.NONE, null);
         this._monitor.connect('changed', () => this._sync());
         this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 30, () => {
@@ -129,12 +118,7 @@ export default class OmarchyIndicators extends Extension {
         });
         this._seat = global.stage.context.get_backend().get_default_seat();
         this._strip = null;
-        this._enabledKeyboard = false;
-        this._seat.connectObject('notify::touch-mode', () => {
-            this._updateStrip();
-            if (!this._seat.get_touch_mode())
-                this._resetKeyboardSetting();
-        }, this);
+        this._seat.connectObject('notify::touch-mode', () => this._updateStrip(), this);
         Main.layoutManager.connectObject('monitors-changed', () => this._updateStrip(true), this);
         this._updateStrip();
 
@@ -165,7 +149,6 @@ export default class OmarchyIndicators extends Extension {
     disable() {
         GLib.source_remove(this._timer);
         this._seat.disconnectObject(this);
-        this._resetKeyboardSetting();
         Main.layoutManager.disconnectObject(this);
         if (this._strip) {
             Main.layoutManager.removeChrome(this._strip);
@@ -185,8 +168,6 @@ export default class OmarchyIndicators extends Extension {
         Main.screenshotUI.disconnectObject(this);
         this._notifications.disconnectObject(this);
         this._color.disconnectObject(this);
-        this._a11y.disconnectObject(this);
-        Main.keyboard.disconnectObject(this);
         if (this._inhibitCookie !== null)
             this._callSession('Uninhibit', new GLib.Variant('(u)', [this._inhibitCookie])).catch(() => {});
         this._inhibitCookie = null;
@@ -195,7 +176,6 @@ export default class OmarchyIndicators extends Extension {
         this._items = null;
         this._notifications = null;
         this._color = null;
-        this._a11y = null;
     }
 
     _sudoLeft() {
@@ -218,32 +198,6 @@ export default class OmarchyIndicators extends Extension {
                     reject(e);
                 }
             }));
-    }
-
-    // GNOME destroys and recreates its keyboard whenever the setting flips,
-    // and a destroyed keyboard keeps receiving input events (it then misbehaves
-    // while typing). So only enable the setting when no keyboard exists yet,
-    // never on close, and turn it off once when leaving tablet mode.
-    _toggleKeyboard() {
-        if (Main.keyboard.visible) {
-            Main.keyboard.close();
-            return;
-        }
-        if (!Main.keyboard.keyboardActor) {
-            this._enabledKeyboard = true;
-            this._a11y.set_boolean('screen-keyboard-enabled', true);
-        }
-        GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-            Main.keyboard.open(Main.layoutManager.bottomIndex);
-            return GLib.SOURCE_REMOVE;
-        });
-    }
-
-    _resetKeyboardSetting() {
-        if (!this._enabledKeyboard)
-            return;
-        this._enabledKeyboard = false;
-        this._a11y.set_boolean('screen-keyboard-enabled', false);
     }
 
     async _toggleAwake() {
@@ -315,7 +269,7 @@ export default class OmarchyIndicators extends Extension {
             this._tooltip.text = this._describe(this._tooltipItem);
         for (const item of this._items) {
             const active = item.active();
-            item.button.visible = active || this._revealed || !!item.always;
+            item.button.visible = active || this._revealed;
             item.button.opacity = active ? 255 : 115;
             if (active)
                 item.button.add_style_pseudo_class('on');
