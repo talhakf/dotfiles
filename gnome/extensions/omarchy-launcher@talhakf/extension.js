@@ -146,6 +146,18 @@ export default class OmarchyLauncher extends Extension {
         this._dialog = null;
     }
 
+    // Always a new window when the app supports it (like Omarchy); apps that
+    // only allow one window, such as music players, are brought to the front
+    _launch(appInfo) {
+        const app = Shell.AppSystem.get_default().lookup_app(appInfo.get_id());
+        if (!app)
+            return;
+        if (app.get_n_windows() > 0 && app.can_open_new_window())
+            app.open_new_window(-1);
+        else
+            app.activate();
+    }
+
     async _showHerdr() {
         try {
             HERDR_KEYS.splice(0, HERDR_KEYS.length, ...await loadHerdrKeys());
@@ -324,7 +336,7 @@ export default class OmarchyLauncher extends Extension {
             title: app.get_display_name(),
             subtitle: 'Application',
             verb: 'Open Application',
-            action: run(() => Shell.AppSystem.get_default().lookup_app(app.get_id())?.activate()),
+            action: run(() => this._launch(app)),
         });
         const commandRow = item => addRow({
             icon: {icon_name: item.icon},
