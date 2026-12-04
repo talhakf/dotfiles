@@ -1,3 +1,4 @@
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
@@ -19,6 +20,12 @@ export default class OmarchyLook extends Extension {
         this._group = Main.layoutManager._backgroundGroup;
         this._group.connectObject('child-added', (_group, actor) => this._addEffect(actor), this);
         St.Settings.get().connectObject('notify::color-scheme', () => this._updateBrightness(), this);
+
+        // GNOME's own light switch writes 'default', which turns apps light but
+        // leaves the shell dark; use 'prefer-light' so everything matches
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this._interface.connectObject('changed::color-scheme', () => this._normalizeScheme(), this);
+        this._normalizeScheme();
         for (const actor of this._group)
             this._addEffect(actor);
 
@@ -35,6 +42,8 @@ export default class OmarchyLook extends Extension {
     disable() {
         this._group.disconnectObject(this);
         St.Settings.get().disconnectObject(this);
+        this._interface.disconnectObject(this);
+        this._interface = null;
         global.workspace_manager.disconnectObject(this);
         global.display.disconnectObject(this);
         for (const actor of global.get_window_actors())
@@ -62,6 +71,11 @@ export default class OmarchyLook extends Extension {
             mode: Shell.BlurMode.ACTOR,
             enabled: this._blurred,
         }));
+    }
+
+    _normalizeScheme() {
+        if (this._interface.get_string('color-scheme') === 'default')
+            this._interface.set_string('color-scheme', 'prefer-light');
     }
 
     _updateBrightness() {

@@ -41,7 +41,7 @@ You are helping Talha manage his own laptop. Act like a careful sysadmin: inspec
 - `README.md` is public-facing and general: no personal hostnames, paths, accounts or machine details. Screenshots in `docs/screenshots/` come from the nested session with neutral sample data.
 - Wallpapers are downloaded (wallhaven.cc), not generated. Current one: wallhaven `vpo7gm` (black and white, tinted with the accent green by `gnome/tint-wallpaper.py`), downloaded to `~/Pictures/Wallpapers/` by `apply.sh` and tinted in a dark and a light variant. Never commit third-party images; credit every external source in `CREDITS.md`.
 - No border around the active window.
-- Light and dark: shell extensions ship `stylesheet-dark.css` and `stylesheet-light.css` (GNOME switches live), `gtk/gtk.css` is light with a `prefers-color-scheme: dark` block, the Ptyxis palette has both sections. Light palette: base `#ffffff`, raised `#f4f4f5`, lines `rgba(0,0,0,0.07)`, text `#1c1c1e`, muted `#6e6e73`, accent text `#1f9d55`. Keep both variants in sync when changing styles.
+- Light and dark: GNOME's own light switch writes `default`, which leaves the shell dark; `omarchy-look` rewrites it to `prefer-light`. Shell extensions ship `stylesheet-dark.css` and `stylesheet-light.css` (GNOME switches live), `gtk/gtk.css` is light with a `prefers-color-scheme: dark` block, the Ptyxis palette has both sections. Light palette: base `#ffffff`, raised `#f4f4f5`, lines `rgba(0,0,0,0.07)`, text `#1c1c1e`, muted `#6e6e73`, accent text `#1f9d55`. Keep both variants in sync when changing styles.
 - Automatic switching: `gnome/auto-theme.py` via the user timer `omarchy-auto-theme.timer` (sunrise light, sunset dark, location in `gnome/auto-theme.conf`).
 
 ## Ground rules
