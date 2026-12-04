@@ -1,0 +1,6 @@
+[Unit]
+Description=Switch light and dark style at sunrise and sunset
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I %h/dotfiles/gnome/auto-theme.py

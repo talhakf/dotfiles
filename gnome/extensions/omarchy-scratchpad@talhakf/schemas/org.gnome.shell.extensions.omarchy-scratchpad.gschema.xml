@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.omarchy-scratchpad" path="/org/gnome/shell/extensions/omarchy-scratchpad/">
+    <key name="toggle-scratchpad" type="as">
+      <default><![CDATA[['<Super>s']]]></default>
+      <summary>Show or hide the scratchpad</summary>
+    </key>
+    <key name="move-to-scratchpad" type="as">
+      <default><![CDATA[['<Super><Alt>s']]]></default>
+      <summary>Move the focused window to the scratchpad or back</summary>
+    </key>
+  </schema>
+</schemalist>

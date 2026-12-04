@@ -1,0 +1,89 @@
+/* Palette: base #0f0f0f, raised #181818, line rgba(255,255,255,0.08),
+   text #ececec, muted #8b8b8b, accent #3ddc84 */
+.modal-dialog.omarchy-launcher {
+    width: 680px;
+    padding: 0;
+    color: #ececec;
+    background-color: #0f0f0f;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+.omarchy-launcher .modal-dialog-content-box { margin: 0; padding: 0; spacing: 0; }
+
+.omarchy-launcher .omarchy-launcher-entry,
+.omarchy-launcher .omarchy-launcher-entry:focus,
+.omarchy-launcher .omarchy-launcher-entry:hover {
+    padding: 18px 22px;
+    font-size: 18px;
+    color: #ececec;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    caret-color: #3ddc84;
+    selection-background-color: rgba(61, 220, 132, 0.35);
+}
+.omarchy-launcher-entry StLabel.hint-text { color: #6b6b6b; }
+
+.omarchy-launcher-separator { height: 1px; background-color: rgba(255, 255, 255, 0.08); }
+
+.omarchy-launcher-scroll { height: 400px; padding: 6px 8px; }
+.omarchy-launcher-list { spacing: 1px; }
+
+.omarchy-launcher-section {
+    padding: 10px 12px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8b8b8b;
+}
+
+.omarchy-launcher-row {
+    padding: 8px 12px;
+    color: #ececec;
+    border-radius: 8px;
+}
+.omarchy-launcher-row:selected { background-color: rgba(255, 255, 255, 0.08); }
+.omarchy-launcher-box { spacing: 12px; min-width: 620px; }
+.omarchy-launcher-title { font-size: 14px; }
+.omarchy-launcher-subtitle { font-size: 13px; color: #8b8b8b; }
+.omarchy-launcher-chevron { color: #6b6b6b; margin-left: 4px; }
+.omarchy-launcher-empty { padding: 40px; color: #6b6b6b; }
+
+.omarchy-launcher-footer {
+    padding: 9px 12px 9px 16px;
+    spacing: 8px;
+    background-color: #0b0b0b;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0 0 14px 14px;
+    font-size: 12px;
+}
+.omarchy-launcher-footer-icon { color: #3ddc84; }
+.omarchy-launcher-footer-title { color: #8b8b8b; }
+.omarchy-launcher-footer-action { color: #ececec; font-weight: 600; }
+.omarchy-launcher-divider {
+    width: 1px;
+    height: 14px;
+    margin: 0 4px;
+    background-color: rgba(255, 255, 255, 0.10);
+}
+.omarchy-launcher-back { padding: 2px 6px; border-radius: 6px; color: #8b8b8b; }
+.omarchy-launcher-back:hover { background-color: rgba(255, 255, 255, 0.06); color: #ececec; }
+.omarchy-launcher-back-box { spacing: 8px; }
+
+.omarchy-keycap {
+    min-width: 12px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: #b5b5b5;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 5px;
+}
+
+.omarchy-emoji { width: 52px; height: 46px; font-size: 22px; border-radius: 8px; }
+.omarchy-emoji:hover { background-color: rgba(255, 255, 255, 0.05); }
+.omarchy-emoji:selected { background-color: rgba(255, 255, 255, 0.10); }
+.omarchy-keycaps { spacing: 4px; }
+.omarchy-clip-action { padding: 4px; border-radius: 6px; color: #6b6b6b; }
+.omarchy-clip-action:hover { color: #ececec; background-color: rgba(255, 255, 255, 0.08); }
+.omarchy-clip-pinned { color: #3ddc84; }

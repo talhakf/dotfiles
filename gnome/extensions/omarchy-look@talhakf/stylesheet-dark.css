@@ -1,0 +1,101 @@
+/* Palette: base #0f0f0f, raised #181818, line rgba(255,255,255,0.08),
+   text #ececec, muted #8b8b8b, accent #3ddc84. Radii: 14 surfaces, 8 items. */
+
+/* Top bar */
+#panel { background-color: #000000; color: #ececec; height: 30px; font-weight: 500; }
+#panel .panel-button { border-radius: 8px; }
+#panel .panel-button:hover, #panel .panel-button:active, #panel .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Floating surfaces */
+.popup-menu-content, .quick-settings, .candidate-popup-content,
+.modal-dialog, .switcher-list, .osd-window, .resize-popup {
+    background-color: #0f0f0f;
+    color: #ececec;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+.popup-menu-item, .modal-dialog-button, .calendar-day, .events-button,
+.world-clocks-button, .weather-button, .message-list-clear-button,
+.quick-settings .icon-button, .quick-settings .button {
+    border-radius: 8px;
+}
+.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.popup-separator-menu-item .popup-separator-menu-item-separator {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Quick settings */
+.quick-toggle, .quick-toggle-menu-button, .quick-slider .slider-bin { border-radius: 10px; }
+.quick-toggle-has-menu .quick-toggle:ltr { border-radius: 10px 0 0 10px; }
+.quick-toggle-has-menu .quick-toggle-menu-button:ltr { border-radius: 0 10px 10px 0; }
+.quick-toggle-menu {
+    background-color: #181818;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+}
+
+/* Notifications and calendar */
+.notification-banner, .message, .events-button, .world-clocks-button, .weather-button {
+    background-color: #181818;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+}
+
+/* App switcher */
+.switcher-list .item-box { border-radius: 10px; }
+.switcher-list .item-box:selected { background-color: rgba(255, 255, 255, 0.10); }
+
+/* Overview */
+#overviewGroup { background-color: #050505; }
+.workspace-background { border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
+
+.search-entry, .search-entry:hover, .search-entry:focus {
+    background-color: #0f0f0f;
+    border-radius: 10px;
+    color: #ececec;
+}
+.search-entry { border: 1px solid rgba(255, 255, 255, 0.10); }
+.search-entry:focus { border-color: rgba(61, 220, 132, 0.6); box-shadow: none !important; }
+.search-section-content, .overview-tile, .grid-search-result, .app-folder { border-radius: 10px; }
+
+.workspace-thumbnails .workspace-thumbnail {
+    background-color: #0f0f0f;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+}
+.workspace-thumbnail-indicator { border: 2px solid #3ddc84; border-radius: 8px; }
+
+/* Dock */
+#dash .dash-background {
+    background-color: #0f0f0f;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+}
+#dash .dash-item-container .show-apps .overview-icon,
+#dash .dash-item-container .overview-tile .overview-icon {
+    background-color: transparent;
+    border-radius: 10px;
+}
+#dash .dash-item-container .show-apps:hover .overview-icon,
+#dash .dash-item-container .overview-tile:hover .overview-icon {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Hide the popup shown when switching workspaces (top bar dots are enough) */
+.workspace-switcher {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+.ws-switcher-indicator, .ws-switcher-indicator:active {
+    background-color: transparent;
+    width: 0;
+    height: 0;
+    padding: 0;
+    margin: 0;
+}

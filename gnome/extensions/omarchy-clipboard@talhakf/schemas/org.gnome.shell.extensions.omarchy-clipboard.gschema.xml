@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.omarchy-clipboard" path="/org/gnome/shell/extensions/omarchy-clipboard/">
+    <key name="universal-copy" type="as"><default><![CDATA[['<Super>c']]]></default></key>
+    <key name="universal-paste" type="as"><default><![CDATA[['<Super><Shift>v']]]></default></key>
+    <key name="universal-cut" type="as"><default><![CDATA[['<Super>x']]]></default></key>
+  </schema>
+</schemalist>

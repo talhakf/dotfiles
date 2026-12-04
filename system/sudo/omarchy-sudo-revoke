@@ -1,0 +1,4 @@
+#!/bin/bash
+# End passwordless sudo right away
+set -euo pipefail
+rm -f /etc/sudoers.d/99-omarchy-nopasswd /run/omarchy-sudo-grant

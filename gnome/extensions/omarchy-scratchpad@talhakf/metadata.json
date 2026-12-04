@@ -1,0 +1,1 @@
+{"uuid": "omarchy-scratchpad@talhakf", "name": "Omarchy Scratchpad", "description": "Hidden scratchpad workspace: Super+Alt+S moves a window there, Super+S shows or hides it", "shell-version": ["51"], "settings-schema": "org.gnome.shell.extensions.omarchy-scratchpad"}

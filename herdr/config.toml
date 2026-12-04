@@ -1,0 +1,12 @@
+onboarding = false
+# Herdr follows the terminal palette (black with green accents)
+[theme]
+name = "terminal"
+
+[theme.custom]
+accent = "#3ddc84"
+active_row_bg = "#181818"
+selection_bg = "#181818"
+
+[ui]
+status_indicators = "dots"

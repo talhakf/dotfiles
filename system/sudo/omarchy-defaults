@@ -1,0 +1,4 @@
+# Ask for the password less often, allow more tries, skip the lecture
+Defaults timestamp_timeout=10
+Defaults passwd_tries=10
+Defaults lecture=never

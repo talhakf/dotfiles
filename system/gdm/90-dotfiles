@@ -1,0 +1,12 @@
+# Login screen: same font, dark style and accent as the desktop, no distro logo
+[org/gnome/desktop/interface]
+font-name='Inter 11'
+color-scheme='prefer-dark'
+accent-color='green'
+clock-show-weekday=true
+
+[org/gnome/login-screen]
+logo=''
+
+[org/gnome/shell]
+enabled-extensions=['omarchy-login@talhakf']

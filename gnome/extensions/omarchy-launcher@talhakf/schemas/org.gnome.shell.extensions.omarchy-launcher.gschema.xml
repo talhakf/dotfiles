@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.omarchy-launcher" path="/org/gnome/shell/extensions/omarchy-launcher/">
+    <key name="toggle-launcher" type="as">
+      <default><![CDATA[['<Super>space']]]></default>
+      <summary>Open the launcher</summary>
+    </key>
+    <key name="toggle-emoji" type="as">
+      <default><![CDATA[['<Super>period']]]></default>
+      <summary>Open the emoji picker</summary>
+    </key>
+    <key name="show-keybindings" type="as">
+      <default><![CDATA[['<Super>k']]]></default>
+      <summary>Show the keybinding help</summary>
+    </key>
+    <key name="toggle-clipboard" type="as">
+      <default><![CDATA[['<Super>v']]]></default>
+      <summary>Open the clipboard history</summary>
+    </key>
+    <key name="show-herdr-keybindings" type="as">
+      <default><![CDATA[['<Super><Control>k']]]></default>
+      <summary>Show the Herdr keybindings</summary>
+    </key>
+  </schema>
+</schemalist>

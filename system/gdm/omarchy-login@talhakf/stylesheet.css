@@ -1,0 +1,25 @@
+/* Palette shared with the desktop: base #0f0f0f, line rgba(255,255,255,0.10), accent #3ddc84 */
+#lockDialogGroup {
+    background-color: #000000;
+    background-image: url("login.png");
+    background-size: cover;
+    background-position: center;
+}
+
+.login-dialog .login-dialog-prompt-entry,
+.login-dialog .login-dialog-prompt-entry:hover {
+    background-color: rgba(15, 15, 15, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+}
+.login-dialog .login-dialog-prompt-entry:focus {
+    border-color: rgba(61, 220, 132, 0.6);
+    box-shadow: none !important;
+}
+.login-dialog .login-button, .login-dialog .web-login-prompt-button,
+.login-dialog-not-listed-button, .login-dialog .modal-dialog-button {
+    border-radius: 10px;
+}
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
+    border-radius: 12px;
+}

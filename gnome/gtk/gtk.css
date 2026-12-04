@@ -1,0 +1,41 @@
+/* Palette shared with the shell. Light by default, dark when the system style is dark. */
+:root {
+  --accent-bg-color: #3ddc84;
+  --accent-fg-color: #000000;
+  --accent-color: #1f9d55;
+  --window-bg-color: #ffffff;
+  --window-fg-color: #1c1c1e;
+  --view-bg-color: #ffffff;
+  --view-fg-color: #1c1c1e;
+  --headerbar-bg-color: #f7f7f8;
+  --headerbar-fg-color: #1c1c1e;
+  --headerbar-border-color: rgba(0, 0, 0, 0.07);
+  --sidebar-bg-color: #f4f4f5;
+  --sidebar-fg-color: #1c1c1e;
+  --secondary-sidebar-bg-color: #f4f4f5;
+  --card-bg-color: #f7f7f8;
+  --popover-bg-color: #ffffff;
+  --dialog-bg-color: #ffffff;
+  --border-color: rgba(0, 0, 0, 0.07);
+  --window-radius: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent-color: #3ddc84;
+    --window-bg-color: #0f0f0f;
+    --window-fg-color: #ececec;
+    --view-bg-color: #0b0b0b;
+    --view-fg-color: #ececec;
+    --headerbar-bg-color: #0f0f0f;
+    --headerbar-fg-color: #ececec;
+    --headerbar-border-color: rgba(255, 255, 255, 0.08);
+    --sidebar-bg-color: #0b0b0b;
+    --sidebar-fg-color: #ececec;
+    --secondary-sidebar-bg-color: #0b0b0b;
+    --card-bg-color: #181818;
+    --popover-bg-color: #181818;
+    --dialog-bg-color: #181818;
+    --border-color: rgba(255, 255, 255, 0.08);
+  }
+}
