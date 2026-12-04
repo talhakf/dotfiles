@@ -11,6 +11,9 @@ const SUDO_REVOKE = '/usr/local/libexec/omarchy-sudo-revoke';
 const SUDO_MINUTES = 60;
 const HIDE_DELAY = 600;
 const INHIBIT_IDLE_AND_SUSPEND = 4 | 8;
+// In tablet mode, keep windows this far from the bottom edge so a swipe up
+// from there opens the on-screen keyboard instead of resizing a window
+const TABLET_BOTTOM_STRIP = 28;
 
 const run = argv => {
     try {
@@ -125,11 +128,46 @@ export default class OmarchyIndicators extends Extension {
             this._sync();
             return GLib.SOURCE_CONTINUE;
         });
+        this._seat = global.stage.context.get_backend().get_default_seat();
+        this._strip = null;
+        this._seat.connectObject('notify::touch-mode', () => this._updateStrip(), this);
+        Main.layoutManager.connectObject('monitors-changed', () => this._updateStrip(true), this);
+        this._updateStrip();
+
         this._sync();
+    }
+
+    _updateStrip(rebuild = false) {
+        const wanted = this._seat.get_touch_mode();
+        if (this._strip && (!wanted || rebuild)) {
+            Main.layoutManager.removeChrome(this._strip);
+            this._strip.destroy();
+            this._strip = null;
+        }
+        if (!wanted || this._strip)
+            return;
+        const monitor = Main.layoutManager.primaryMonitor;
+        // Not reactive: touches fall through to the keyboard's edge gesture
+        this._strip = new St.Widget({
+            reactive: false,
+            x: monitor.x,
+            y: monitor.y + monitor.height - TABLET_BOTTOM_STRIP,
+            width: monitor.width,
+            height: TABLET_BOTTOM_STRIP,
+        });
+        Main.layoutManager.addChrome(this._strip, {affectsStruts: true, trackFullscreen: true});
     }
 
     disable() {
         GLib.source_remove(this._timer);
+        this._seat.disconnectObject(this);
+        Main.layoutManager.disconnectObject(this);
+        if (this._strip) {
+            Main.layoutManager.removeChrome(this._strip);
+            this._strip.destroy();
+        }
+        this._strip = null;
+        this._seat = null;
         if (this._hideTimeout)
             GLib.source_remove(this._hideTimeout);
         this._hideTimeout = 0;
