@@ -106,7 +106,7 @@ gsettings set org.gnome.shell.keybindings shift-overview-down "[]"
 # Emoji picker on Super+. comes from the launcher extension, not from IBus
 gsettings set org.freedesktop.ibus.panel.emoji hotkey "['<Super>semicolon']"
 
-# Universal clipboard: Super+C, Super+X and Super+Shift+V, also in terminals
+# Universal clipboard: Super+C, Super+X and Super+V, also in terminals
 EXT=omarchy-clipboard@talhakf
 glib-compile-schemas "$DIR/extensions/$EXT/schemas"
 ln -sfn "$DIR/extensions/$EXT" ~/.local/share/gnome-shell/extensions/$EXT

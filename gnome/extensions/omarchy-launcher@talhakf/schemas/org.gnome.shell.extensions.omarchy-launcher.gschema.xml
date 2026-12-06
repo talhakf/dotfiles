@@ -14,7 +14,7 @@
       <summary>Show the keybinding help</summary>
     </key>
     <key name="toggle-clipboard" type="as">
-      <default><![CDATA[['<Super>v']]]></default>
+      <default><![CDATA[['<Super><Shift>v']]]></default>
       <summary>Open the clipboard history</summary>
     </key>
     <key name="show-herdr-keybindings" type="as">
