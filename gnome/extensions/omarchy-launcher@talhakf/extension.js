@@ -152,6 +152,17 @@ export default class OmarchyLauncher extends Extension {
         const app = Shell.AppSystem.get_default().lookup_app(appInfo.get_id());
         if (!app)
             return;
+        // Nautilus 51.1 crashes when started without arguments while it is
+        // showing a file chooser for another app (the chooser disappears), so
+        // ask it for a new window explicitly
+        if (appInfo.get_id() === 'org.gnome.Nautilus.desktop') {
+            try {
+                Gio.Subprocess.new(['nautilus', '--new-window'], Gio.SubprocessFlags.NONE);
+                return;
+            } catch (e) {
+                console.error(`omarchy-launcher: nautilus --new-window failed: ${e.message}`);
+            }
+        }
         if (app.get_n_windows() > 0 && app.can_open_new_window())
             app.open_new_window(-1);
         else
