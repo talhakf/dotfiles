@@ -45,6 +45,12 @@
     border-radius: 12px;
 }
 
+/* Volume and brightness popup: bar colors default to white on white */
+.osd-window .level {
+    -barlevel-background-color: rgba(0, 0, 0, 0.12);
+    -barlevel-active-background-color: #1f9d55;
+}
+
 /* App switcher */
 .switcher-list .item-box { border-radius: 10px; }
 .switcher-list .item-box:selected { background-color: rgba(0, 0, 0, 0.10); }
@@ -68,6 +74,35 @@
     border-radius: 8px;
 }
 .workspace-thumbnail-indicator { border: 2px solid #1f9d55; border-radius: 8px; }
+
+/* Overview text: the shell's base theme is dark, so set dark text explicitly */
+.overview-tile, .grid-search-result, .app-folder, .search-statustext { color: #1c1c1e; }
+.app-folder { background-color: rgba(0, 0, 0, 0.06); }
+.search-entry StLabel.hint-text { color: #6e6e73; }
+.search-entry StIcon { color: #1c1c1e; }
+#panel:overview .panel-button, #panel:overview .panel-button .clock, #panel:overview .system-status-icon,
+#panel:overview .panel-button StIcon { color: #1c1c1e; }
+#dash .dash-item-container .show-apps .overview-icon { color: #1c1c1e; }
+#dash .dash-item-container .show-apps StIcon { color: #1c1c1e; }
+
+.overview-tile:hover, .overview-tile:focus, .overview-tile:selected, .overview-tile:highlighted,
+.grid-search-result:hover, .grid-search-result:focus, .grid-search-result:selected, .grid-search-result:highlighted,
+.app-folder:hover, .app-folder:focus, .app-folder:selected, .app-folder:highlighted {
+    background-color: rgba(0, 0, 0, 0.07);
+    color: #1c1c1e;
+}
+.overview-tile:active, .grid-search-result:active, .app-folder:active { background-color: rgba(0, 0, 0, 0.12); }
+
+/* Open folder dialog */
+.app-folder-dialog {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    color: #1c1c1e;
+}
+.app-folder-dialog .folder-name-container .folder-name-label,
+.app-folder-dialog .folder-name-container .folder-name-entry,
+.app-folder-dialog .overview-tile, .app-folder-dialog .grid-search-result,
+.app-folder-dialog .icon-button { color: #1c1c1e; }
 
 /* Dock */
 #dash .dash-background {
