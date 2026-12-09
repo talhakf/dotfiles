@@ -123,6 +123,8 @@ gsettings set org.gnome.shell.keybindings toggle-message-tray "['<Super>m']"
 mkdir -p ~/.claude/skills
 LINK=~/.claude/skills/fedora-system
 if [[ ! -e $LINK ]]; then ln -sfn "$(dirname "$DIR")/claude/skills/fedora-system" "$LINK"; fi
+LINK=~/.claude/skills/neon
+if [[ ! -e $LINK ]]; then ln -sfn "$(dirname "$DIR")/claude/skills/neon" "$LINK"; fi
 
 # Brave is the only browser: default handler and dock
 xdg-settings set default-web-browser brave-browser.desktop
