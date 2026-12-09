@@ -224,8 +224,8 @@ gsettings set org.gnome.shell.keybindings toggle-overview "[]"
 mkdir -p ~/.config/herdr
 ln -sfn "$(dirname "$DIR")/herdr/config.toml" ~/.config/herdr/config.toml
 command -v herdr >/dev/null || [[ -x ~/.local/bin/herdr ]] || echo "Herdr is missing: download herdr-linux-x86_64 from github.com/herdrdev/herdr/releases to ~/.local/bin/herdr"
-# VS Code (Flatpak) follows the system light/dark setting
-VSC=~/.var/app/com.visualstudio.code/config/Code/User
+# VS Code (RPM from Microsoft's repository) follows the system light/dark setting
+VSC=~/.config/Code/User
 mkdir -p "$VSC"
 ln -sfn "$(dirname "$DIR")/vscode/settings.json" "$VSC/settings.json"
 

@@ -71,6 +71,7 @@ Then log out and back in so GNOME loads the extensions. Installed separately:
 
 - [Mosaic](https://extensions.gnome.org/extension/8502/mosaic/) for tiling; `apply.sh` configures it once it is there.
 - [Herdr](https://github.com/herdrdev/herdr/releases) in `~/.local/bin` if you want the agent shortcuts.
+- [Visual Studio Code](https://code.visualstudio.com/docs/setup/linux) as RPM if you want the editor settings in `vscode/` (the Flatpak sandbox hides host development tools).
 - A browser of your choice; the browser shortcut and dock entry are set in `gnome/apply.sh`.
 
 `apply.sh` is safe to run again after changes. The system script keeps backups (`*.before-dotfiles`) of the files it replaces and checks the new boot menu config before using it.
