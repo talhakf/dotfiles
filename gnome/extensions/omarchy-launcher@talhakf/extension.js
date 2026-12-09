@@ -1,5 +1,6 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -81,6 +82,7 @@ const KEYBINDINGS = [
     ['Super+M', 'Notifications'],
     ['Super+S', 'Show or hide scratchpad'],
     ['Super+Alt+S', 'Move window to scratchpad'],
+    ['Super+Alt+Space', 'Install packages (Flathub and Fedora)'],
     ['Super+L', 'Lock screen'],
     ['Super+Ctrl+Space', 'Switch keyboard layout'],
     ['Print', 'Screenshot or screen recording'],
@@ -324,6 +326,12 @@ export default class OmarchyLauncher extends Extension {
                 keywords: ['clipboard', 'paste', 'zwischenablage'], run: run(() => this._clipboard.open())},
             {name: 'Keybindings', icon: 'input-keyboard-symbolic', submenu: true,
                 keywords: ['shortcuts', 'hotkeys', 'tastenkürzel'], run: () => open(KEYBINDINGS)},
+            {name: 'Install Package', icon: 'system-software-install-symbolic',
+                keywords: ['install', 'package', 'dnf', 'flatpak', 'app', 'software'],
+                run: run(() => Gio.Subprocess.new(['ptyxis', '-x', GLib.get_home_dir() + '/.local/bin/omarchy-install'], Gio.SubprocessFlags.NONE))},
+            {name: 'Remove Package', icon: 'user-trash-symbolic',
+                keywords: ['remove', 'uninstall', 'package', 'dnf', 'flatpak', 'app', 'software'],
+                run: run(() => Gio.Subprocess.new(['ptyxis', '-x', GLib.get_home_dir() + '/.local/bin/omarchy-install', '--remove'], Gio.SubprocessFlags.NONE))},
             {name: 'Herdr Keybindings', icon: 'input-keyboard-symbolic',
                 keywords: ['herdr', 'agents'], run: run(() => this._showHerdr())},
             {name: 'Passwordless sudo: 15 minutes', icon: 'changes-allow-symbolic',

@@ -43,7 +43,8 @@ add omarchy-files Files "nautilus --new-window" "<Super><Shift>f"
 add omarchy-browser Browser "gtk-launch brave-browser.desktop" "<Super><Shift>b"
 add omarchy-agents Agents "ptyxis -x $HOME/.local/bin/herdr" "<Super><Control>Return"
 add omarchy-claude Claude "ptyxis -d $HOME -x claude" "<Super><Alt>Return"
-gsettings set $M custom-keybindings "['$BASE/omarchy-terminal/', '$BASE/omarchy-files/', '$BASE/omarchy-browser/', '$BASE/omarchy-agents/', '$BASE/omarchy-claude/']"
+add omarchy-install Install "ptyxis -x $HOME/.local/bin/omarchy-install" "<Super><Alt>space"
+gsettings set $M custom-keybindings "['$BASE/omarchy-terminal/', '$BASE/omarchy-files/', '$BASE/omarchy-browser/', '$BASE/omarchy-agents/', '$BASE/omarchy-claude/', '$BASE/omarchy-install/']"
 echo "Fertig."
 
 # Erweiterung: belegte Workspaces oben farbig markieren
@@ -224,6 +225,11 @@ gsettings set org.gnome.shell.keybindings toggle-overview "[]"
 mkdir -p ~/.config/herdr
 ln -sfn "$(dirname "$DIR")/herdr/config.toml" ~/.config/herdr/config.toml
 command -v herdr >/dev/null || [[ -x ~/.local/bin/herdr ]] || echo "Herdr is missing: download herdr-linux-x86_64 from github.com/herdrdev/herdr/releases to ~/.local/bin/herdr"
+# Package installer (Flathub + Fedora in one fzf list), needs fzf
+mkdir -p ~/.local/bin
+ln -sfn "$DIR/bin/omarchy-install" ~/.local/bin/omarchy-install
+command -v fzf >/dev/null || echo "fzf is missing: sudo dnf install fzf (needed by omarchy-install)"
+
 # VS Code (RPM from Microsoft's repository) follows the system light/dark setting
 VSC=~/.config/Code/User
 mkdir -p "$VSC"

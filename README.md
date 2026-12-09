@@ -49,6 +49,7 @@ Dotfiles that turn a stock **Fedora Workstation with GNOME** into a keyboard-fir
 | `Super+.` | Emoji picker |
 | `Super+Ctrl+Return` / `Super+Ctrl+K` | Herdr / Herdr keybindings |
 | `Super+Alt+Return` | Claude Code |
+| `Super+Alt+Space` | Install packages (Flathub and Fedora in one search; remove via the launcher) |
 | `Super+M` | Notifications |
 | `Super+L` | Lock screen |
 | `Print` | Screenshot or screen recording |
@@ -70,6 +71,7 @@ pkexec ~/dotfiles/system/apply-system.sh    # optional: login screen, boot splas
 Then log out and back in so GNOME loads the extensions. Installed separately:
 
 - [Mosaic](https://extensions.gnome.org/extension/8502/mosaic/) for tiling; `apply.sh` configures it once it is there.
+- `fzf` (`sudo dnf install fzf`) for the package installer.
 - [Herdr](https://github.com/herdrdev/herdr/releases) in `~/.local/bin` if you want the agent shortcuts.
 - [Visual Studio Code](https://code.visualstudio.com/docs/setup/linux) as RPM if you want the editor settings in `vscode/` (the Flatpak sandbox hides host development tools).
 - A browser of your choice; the browser shortcut and dock entry are set in `gnome/apply.sh`.
@@ -87,6 +89,7 @@ Every part ships both styles and follows the system setting. `gnome/auto-theme.p
 | `gnome/apply.sh` | Applies all user-level settings |
 | `gnome/extensions/` | Own GNOME Shell extensions: look, launcher, clipboard, scratchpad, indicators, workspace dots |
 | `gnome/gtk/gtk.css` | Colors for GTK and libadwaita apps |
+| `gnome/bin/` | `omarchy-install`: fzf search over Flathub and Fedora to install or remove packages |
 | `gnome/ptyxis/` | Terminal palette |
 | `herdr/` | Herdr config |
 | `vscode/` | VS Code settings (follows the system light/dark setting) |

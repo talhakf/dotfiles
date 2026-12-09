@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Search Flathub and the Fedora repositories in one list and install (or, with
+# --remove, uninstall) the selected packages. Run it in a terminal.
+set -uo pipefail
+
+MODE=install
+[[ ${1:-} == --remove ]] && MODE=remove
+
+command -v fzf >/dev/null || { echo "fzf is missing: sudo dnf install fzf"; read -rp "Enter to close "; exit 1; }
+
+COLORS='fg+:-1:bold,bg+:-1,hl:green,hl+:green,pointer:green,marker:green,prompt:green,info:bright-black,header:bright-black,border:bright-black,spinner:green'
+
+# One line per package: source, id, display text (tab separated)
+list_install() {
+  local installed_fp installed_rpm
+  installed_fp=$(flatpak list --app --columns=application 2>/dev/null)
+  installed_rpm=$(rpm -qa --qf '%{NAME}\n')
+  flatpak remote-ls --app --columns=application,name,description flathub 2>/dev/null |
+    awk -F'\t' -v inst="$installed_fp" '
+      BEGIN { n = split(inst, a, "\n"); for (i = 1; i <= n; i++) have[a[i]] = 1 }
+      { printf "flatpak\t%s\t%s %-9s %-28s %s\n", $1, ($1 in have ? "✓" : " "), "flatpak", $2, $3 }'
+  dnf repoquery --latest-limit=1 --qf '%{name}@@@%{summary}\n' 2>/dev/null |
+    grep -v -E '^[^@]*-(debuginfo|debugsource)@@@' | sort -u |
+    awk -F'@@@' -v inst="$installed_rpm" '
+      BEGIN { n = split(inst, a, "\n"); for (i = 1; i <= n; i++) have[a[i]] = 1 }
+      { printf "rpm\t%s\t%s %-9s %-28s %s\n", $1, ($1 in have ? "✓" : " "), "fedora", $1, $2 }'
+}
+
+list_remove() {
+  flatpak list --app --columns=application,name 2>/dev/null |
+    awk -F'\t' '{ printf "flatpak\t%s\t  %-9s %s\n", $1, "flatpak", $2 }'
+  dnf repoquery --userinstalled --qf '%{name}@@@%{summary}\n' 2>/dev/null | sort -u |
+    awk -F'@@@' '{ printf "rpm\t%s\t  %-9s %-28s %s\n", $1, "fedora", $1, $2 }'
+}
+
+if [[ $MODE == install ]]; then
+  prompt='install > '
+  header='Tab: select several   Enter: install   Esc: cancel   (✓ = already installed)'
+  gen=list_install
+else
+  prompt='remove > '
+  header='Tab: select several   Enter: remove   Esc: cancel'
+  gen=list_remove
+fi
+
+preview='if [[ {1} == flatpak ]]; then flatpak remote-info flathub {2} 2>/dev/null || flatpak info {2}; else dnf info {2} 2>/dev/null; fi'
+
+choice=$($gen | fzf --multi --delimiter=$'\t' --with-nth=3 --nth=1.. --layout=reverse --height=100% \
+  --border=rounded --prompt="$prompt" --header="$header" --color="$COLORS" --pointer='▌' --marker='✓' \
+  --preview="$preview" --preview-window='right,45%,wrap,border-left') || exit 0
+[[ -z $choice ]] && exit 0
+
+fp=() rpm=()
+while IFS=$'\t' read -r src id _; do
+  [[ $src == flatpak ]] && fp+=("$id") || rpm+=("$id")
+done <<<"$choice"
+
+if [[ $MODE == install ]]; then
+  # Skip what is already there
+  fp=($(for i in "${fp[@]}"; do flatpak info "$i" >/dev/null 2>&1 || echo "$i"; done))
+  rpm=($(for i in "${rpm[@]}"; do rpm -q "$i" >/dev/null 2>&1 || echo "$i"; done))
+  ((${#fp[@]})) && flatpak install flathub "${fp[@]}"
+  ((${#rpm[@]})) && sudo dnf install "${rpm[@]}"
+else
+  ((${#fp[@]})) && flatpak uninstall "${fp[@]}"
+  ((${#rpm[@]})) && sudo dnf remove --no-autoremove "${rpm[@]}"
+fi
+
+echo
+read -rp "Done. Enter to close "
