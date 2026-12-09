@@ -88,6 +88,7 @@ Every part ships both styles and follows the system setting. `gnome/auto-theme.p
 | `gnome/gtk/gtk.css` | Colors for GTK and libadwaita apps |
 | `gnome/ptyxis/` | Terminal palette |
 | `herdr/` | Herdr config |
+| `vscode/` | VS Code settings (follows the system light/dark setting) |
 | `system/` | Login screen, boot splash (Plymouth), boot menu (GRUB) and timed passwordless sudo |
 | `systemd/user/` | Timer for the automatic light and dark switch |
 | `claude/` | Optional Claude Code skill and settings for maintaining this setup |
