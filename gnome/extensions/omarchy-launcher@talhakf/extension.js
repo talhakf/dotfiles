@@ -394,13 +394,17 @@ export default class OmarchyLauncher extends Extension {
                 const foundApps = ranked(apps, app => score(app, query));
                 const foundCommands = ranked([...powerCommands, ...commands],
                     item => powerScore(item, query));
-                if (foundApps.length) {
-                    addSection('Applications');
-                    foundApps.forEach(appRow);
-                }
-                if (foundCommands.length) {
-                    addSection('Commands');
-                    foundCommands.forEach(commandRow);
+                // The section with the better match goes first, so a command
+                // named like the query is not pushed down by weak app matches
+                const appRank = foundApps.length ? score(foundApps[0], query) : Infinity;
+                const commandRank = foundCommands.length ? powerScore(foundCommands[0], query) : Infinity;
+                const sections = [
+                    {title: 'Applications', rank: appRank, add: () => foundApps.forEach(appRow)},
+                    {title: 'Commands', rank: commandRank, add: () => foundCommands.forEach(commandRow)},
+                ].filter(section => section.rank !== Infinity).sort((x, y) => x.rank - y.rank);
+                for (const section of sections) {
+                    addSection(section.title);
+                    section.add();
                 }
             } else if (category === POWER) {
                 addSection('Power');
